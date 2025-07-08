@@ -11,14 +11,13 @@ const compat = new FlatCompat({
 
 const eslintConfig = [
   ...compat.config({
-    extends:["next/core-web-vitals", "next/typescript", "prettier"],
-    rules:{
+    extends: ["next/core-web-vitals", "next/typescript", "prettier"],
+    rules: {
       semi: ["error"],
       "no-unused-vars": ["warn", { argsIgnorePattern: "^_" }],
       quotes: ["error", "double"],
-      "prefer-arrow-callbacks": "error",
       "prefer-template": "error",
-    }
+    },
   }),
 ];
 
