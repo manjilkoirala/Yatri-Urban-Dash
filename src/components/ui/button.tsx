@@ -35,7 +35,7 @@ const buttonVariants = cva(
       variant: "custom",
       size: "custom",
     },
-  }
+  },
 );
 
 function Button({
