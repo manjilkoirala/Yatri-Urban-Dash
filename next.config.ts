@@ -5,16 +5,22 @@ const nextConfig: NextConfig = {
 
   // React and performance settings
   reactStrictMode: true,
-  swcMinify: true,
   poweredByHeader: false,
 
   async rewrites() {
-    return [
-      {
-        source: process.env.NEXT_PUBLIC_SOURCE_URL as string, // Matches all requests under `/api/admin/`
-        destination: process.env.NEXT_PUBLIC_DESTINATION_URL as string, // Proxies to your backend
-      },
-    ];
+    const sourceUrl = process.env.NEXT_PUBLIC_SOURCE_URL;
+    const destinationUrl = process.env.NEXT_PUBLIC_DESTINATION_URL;
+
+    if (sourceUrl && destinationUrl) {
+      return [
+        {
+          source: sourceUrl,
+          destination: destinationUrl,
+        },
+      ];
+    }
+
+    return [];
   },
 
   // Security headers for all routes
