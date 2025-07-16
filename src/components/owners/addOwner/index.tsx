@@ -17,7 +17,7 @@ export default function AddOwnerForm({
             {/* Name */}
             <div>
               <label htmlFor="name" className="block text-sm font-medium">
-                Name
+                Name<span className="text-red-500">*</span>
               </label>
               <input
                 {...register("name")}
@@ -34,7 +34,7 @@ export default function AddOwnerForm({
             {/* Email */}
             <div>
               <label htmlFor="email" className="block text-sm font-medium">
-                Email
+                Email<span className="text-red-500">*</span>
               </label>
               <input
                 {...register("email")}
@@ -51,7 +51,7 @@ export default function AddOwnerForm({
             {/* Phone */}
             <div>
               <label htmlFor="phone" className="block text-sm font-medium">
-                Phone
+                Phone<span className="text-red-500">*</span>
               </label>
               <input
                 {...register("phone")}
@@ -68,7 +68,7 @@ export default function AddOwnerForm({
             {/* Address - spans full row on small screens */}
             <div className="md:col-span-3">
               <label htmlFor="address" className="block text-sm font-medium">
-                Address
+                Address<span className="text-red-500">*</span>
               </label>
               <input
                 {...register("address")}

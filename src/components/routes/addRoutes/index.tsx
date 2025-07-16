@@ -37,7 +37,7 @@ export default function AddRouteForm({
           {/* Origin */}
           <div>
             <label htmlFor="origin" className="block text-sm font-medium">
-              Origin
+              Origin<span className="text-red-500">*</span>
             </label>
             <input
               {...register("origin")}
@@ -54,7 +54,9 @@ export default function AddRouteForm({
           {/* Stops */}
           <div className="space-y-3">
             <div className="flex items-center justify-between">
-              <h2 className="text-sm font-medium">Stops</h2>
+              <h2 className="text-sm font-medium">
+                Stops<span className="text-red-500">*</span>
+              </h2>
             </div>
 
             {fields.map((field, index) => (
