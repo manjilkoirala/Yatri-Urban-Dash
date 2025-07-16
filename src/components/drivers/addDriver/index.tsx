@@ -16,7 +16,9 @@ export default function AddDriverForm({
         <CardContent className="grid grid-cols-1 md:grid-cols-3 gap-4">
           {/* Name */}
           <div>
-            <label className="text-sm font-medium">Name</label>
+            <label className="text-sm font-medium">
+              Name<span className="text-red-500">*</span>
+            </label>
             <input
               {...register("name")}
               type="text"
@@ -30,7 +32,9 @@ export default function AddDriverForm({
 
           {/* Email */}
           <div>
-            <label className="text-sm font-medium">Email</label>
+            <label className="text-sm font-medium">
+              Email<span className="text-red-500">*</span>
+            </label>
             <input
               {...register("email")}
               type="email"
@@ -44,7 +48,9 @@ export default function AddDriverForm({
 
           {/* Phone Number */}
           <div>
-            <label className="text-sm font-medium">Phone Number</label>
+            <label className="text-sm font-medium">
+              Phone Number<span className="text-red-500">*</span>
+            </label>
             <input
               {...register("phoneNumber")}
               type="tel"
@@ -60,7 +66,9 @@ export default function AddDriverForm({
 
           {/* License Number */}
           <div>
-            <label className="text-sm font-medium">License Number</label>
+            <label className="text-sm font-medium">
+              License Number<span className="text-red-500">*</span>
+            </label>
             <input
               {...register("licenseNumber")}
               type="text"
@@ -76,7 +84,9 @@ export default function AddDriverForm({
 
           {/* Address */}
           <div className="md:col-span-2">
-            <label className="text-sm font-medium">Address</label>
+            <label className="text-sm font-medium">
+              Address<span className="text-red-500">*</span>
+            </label>
             <input
               {...register("address")}
               type="text"

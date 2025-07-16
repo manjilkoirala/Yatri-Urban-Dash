@@ -19,7 +19,7 @@ export default function AddVehicleForm({
               htmlFor="chassisNumber"
               className="block text-sm font-medium"
             >
-              Chassis Number
+              Chassis Number <span className="text-red-500">*</span>
             </label>
             <input
               {...register("chassisNumber")}

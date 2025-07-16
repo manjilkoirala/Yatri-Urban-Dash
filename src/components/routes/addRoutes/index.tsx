@@ -66,7 +66,7 @@ export default function AddRouteForm({
           {/* Origin */}
           <div>
             <label htmlFor="origin" className="block text-sm font-medium">
-              Origin
+              Origin<span className="text-red-500">*</span>
             </label>
             <input
               {...register("origin")}
