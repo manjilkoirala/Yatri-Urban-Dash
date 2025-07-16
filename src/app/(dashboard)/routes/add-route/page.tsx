@@ -15,6 +15,7 @@ const AddRoute = () => {
     defaultValues: {
       origin: "",
       stops: [""],
+      fares: [0],
     },
   });
 
