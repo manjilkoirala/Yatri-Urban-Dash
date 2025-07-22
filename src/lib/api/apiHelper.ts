@@ -19,7 +19,7 @@ export function removeToken() {
 
 // Create the Axios instance without Authorization header
 const instance = axios.create({
-  baseURL: "/api",
+  baseURL: "/api/v1",
 });
 
 // Add request interceptor to set the Authorization header dynamically

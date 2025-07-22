@@ -1,0 +1,137 @@
+import { AddDriverInput } from "../utils/validations/driverSchema";
+import { ForgotPasswordSchemaType } from "../utils/validations/forgotPasswordSchema";
+import { LoginSchemaType } from "../utils/validations/loginSchema";
+import { OtpVerifySchemaType } from "../utils/validations/otpVerifySchema";
+import { AddOwnerInput } from "../utils/validations/ownerSchema";
+import { ResetPasswordApiType } from "../utils/validations/resetPasswordSchema";
+import { AddRouteInput } from "../utils/validations/routeSchema";
+import { AddVehicleInput } from "../utils/validations/vehicleSchema";
+import apiClient from "./apiHelper";
+
+export const createOwner = async (data: AddOwnerInput) => {
+  try {
+    const response = await apiClient.post("/owner", data);
+    return response.data;
+  } catch (error) {
+    console.error("Error creating owner:", error);
+    throw error; // Re-throw the error for further handling
+  }
+};
+
+export const createDriver = async (data: AddDriverInput) => {
+  try {
+    const response = await apiClient.post("/driver", data);
+    return response.data;
+  } catch (error) {
+    console.error("Error creating driver:", error);
+    throw error; // Re-throw the error for further handling
+  }
+};
+
+export const createVehicle = async (data: AddVehicleInput) => {
+  try {
+    const response = await apiClient.post("/vehicle", data);
+    return response.data;
+  } catch (error) {
+    throw error; // Re-throw the error for further handling
+  }
+};
+
+export const requestResetPasswordOtp = async (
+  data: ForgotPasswordSchemaType,
+) => {
+  try {
+    const response = await apiClient.post(
+      "/auth/request-reset-password-otp",
+      data,
+    );
+    return response.data;
+  } catch (error) {
+    console.error("Error requesting reset password OTP:", error);
+    throw error; // Re-throw the error for further handling
+  }
+};
+
+export const verifyPasswordResetOtp = async (data: OtpVerifySchemaType) => {
+  try {
+    const response = await apiClient.post(
+      "/auth/verify-password-reset-otp",
+      data,
+    );
+    return response.data;
+  } catch (error) {
+    console.error("Error verifying password reset OTP:", error);
+    throw error; // Re-throw the error for further handling
+  }
+};
+
+export const resetPassword = async (data: ResetPasswordApiType) => {
+  try {
+    const response = await apiClient.post("/auth/reset-password", data);
+    return response.data;
+  } catch (error) {
+    console.error("Error resetting password:", error);
+    throw error; // Re-throw the error for further handling
+  }
+};
+
+export const login = async (data: LoginSchemaType) => {
+  try {
+    const response = await apiClient.post("/auth/login", data);
+    return response.data;
+  } catch (error) {
+    console.error("Error logging in:", error);
+    throw error; // Re-throw the error for further handling
+  }
+};
+
+export const getOwners = async () => {
+  try {
+    const response = await apiClient.get("/owner");
+    return response.data;
+  } catch (error) {
+    console.error("Error fetching owners:", error);
+    throw error; // Re-throw the error for further handling
+  }
+};
+
+export const getDrivers = async () => {
+  try {
+    const response = await apiClient.get("/driver");
+    return response.data;
+  } catch (error) {
+    console.error("Error fetching drivers:", error);
+    throw error; // Re-throw the error for further handling
+  }
+};
+
+export const getVehicles = async () => {
+  try {
+    const response = await apiClient.get("/vehicle");
+
+    return response.data;
+  } catch (error) {
+    console.error("Error fetching vehicles:", error);
+    throw error; // Re-throw the error for further handling
+  }
+};
+
+export const createRoute = async (data: AddRouteInput) => {
+  try {
+    const response = await apiClient.post("/route", data);
+    return response.data;
+  } catch (error) {
+    console.error("Error creating route:", error);
+    throw error;
+  }
+};
+
+export const getRoutes = async () => {
+  try {
+    const response = await apiClient.get("/route");
+    return response.data;
+  } catch (error) {
+    console.error("Error fetching routes:", error);
+    throw error; // Re-throw the error for further handling
+  }
+};

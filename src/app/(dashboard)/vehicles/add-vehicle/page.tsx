@@ -3,13 +3,16 @@
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { addVehicleSchema } from "@/lib/utils/validations/vehicleSchema";
-import { z } from "zod";
 import HeaderWrapper from "@/components/headerWrapper";
 import AddVehicleForm from "@/components/vehicles/addVehicle";
 import React from "react";
+import { useRouter } from "next/navigation";
+import { AddVehicleInput } from "@/lib/utils/validations/vehicleSchema";
+import { createVehicle } from "@/lib/api/api";
+import { toast } from "sonner";
 
 const AddVehicle = () => {
-  type AddVehicleInput = z.infer<typeof addVehicleSchema>;
+  const router = useRouter();
   const {
     register,
     handleSubmit,
@@ -20,9 +23,16 @@ const AddVehicle = () => {
   });
 
   const onSubmit = async (data: AddVehicleInput) => {
-    console.log("Adding vehicle:", data);
-    await new Promise((resolve) => setTimeout(resolve, 1500)); // simulate API
-    reset(); // clear form
+    try {
+      console.log("Submitting vehicle form with data:", data);
+      await createVehicle(data);
+      reset();
+      toast.success("Vehicle added successfully!");
+      router.back();
+    } catch (error: any) {
+      console.error("Error submitting vehicle form:", error);
+      toast.error("Failed to add vehicle. Please try again.", error.message);
+    }
   };
 
   return (

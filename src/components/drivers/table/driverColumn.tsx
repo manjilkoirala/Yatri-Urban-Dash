@@ -5,13 +5,13 @@ import Link from "next/link";
 import { Eye } from "lucide-react";
 
 export type Driver = {
-  id: string;
-  name: string;
-  license_number: string;
-  phone: string;
-  address: string;
-  is_available: boolean;
-  joined_at: string;
+  id: number;
+  firstName: string;
+  lastName: string;
+  email: string;
+  phoneNumber: string;
+  licenseNumber: string;
+  createdAt: string;
 };
 
 export const driverColumns: ColumnDef<Driver>[] = [
@@ -20,50 +20,39 @@ export const driverColumns: ColumnDef<Driver>[] = [
     header: "Driver ID",
   },
   {
-    accessorKey: "name",
     header: "Name",
-  },
-  {
-    accessorKey: "license_number",
-    header: "License No.",
-  },
-  {
-    accessorKey: "phone",
-    header: "Phone",
-  },
-  {
-    accessorKey: "address",
-    header: "Address",
-  },
-  {
-    accessorKey: "is_available",
-    header: "Availability",
     cell: ({ row }) => {
-      const available = row.getValue("is_available") as boolean;
-      return (
-        <span
-          className={`text-sm font-medium ${available ? "text-green-600" : "text-red-500"}`}
-        >
-          {available ? "Available" : "Unavailable"}
-        </span>
-      );
+      const firstName = row.original.firstName;
+      const lastName = row.original.lastName;
+      return `${firstName} ${lastName}`;
     },
   },
   {
-    accessorKey: "joined_at",
+    accessorKey: "licenseNumber",
+    header: "License No.",
+  },
+  {
+    accessorKey: "phoneNumber",
+    header: "Phone",
+  },
+  {
+    accessorKey: "email",
+    header: "Email",
+  },
+  {
+    accessorKey: "createdAt",
     header: "Joined",
     cell: ({ row }) => {
-      const date = new Date(row.getValue("joined_at") as string);
+      const date = new Date(row.getValue("createdAt") as string);
       return date.toLocaleDateString();
     },
   },
   {
-    accessorKey: "actions",
     header: "Actions",
     cell: ({ row }) => {
-      const { id, name } = row.original;
+      const { id, firstName } = row.original;
       return (
-        <Link href={`/drivers/${id}?name=${name}`}>
+        <Link href={`/drivers/${id}?name=${firstName}`}>
           <button className="flex items-center gap-1 hover:text-blue-600 transition-colors">
             <Eye size={16} /> View
           </button>

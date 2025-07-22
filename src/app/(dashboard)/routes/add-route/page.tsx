@@ -4,8 +4,10 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm, FormProvider } from "react-hook-form";
 import { z } from "zod";
 import { addRouteSchema } from "@/lib/utils/validations/routeSchema";
+import { createRoute } from "@/lib/api/api";
 import HeaderWrapper from "@/components/headerWrapper";
 import AddRouteForm from "@/components/routes/addRoutes";
+import { toast } from "sonner";
 
 const AddRoute = () => {
   type AddRouteInput = z.infer<typeof addRouteSchema>;
@@ -13,9 +15,15 @@ const AddRoute = () => {
   const methods = useForm<AddRouteInput>({
     resolver: zodResolver(addRouteSchema),
     defaultValues: {
-      origin: "",
-      stops: [""],
-      fares: [0],
+      name: "",
+      stops: [
+        { name: "", gps: "" },
+        { name: "", gps: "" },
+      ],
+      fares: [
+        [0, 0],
+        [0, 0],
+      ],
     },
   });
 
@@ -23,13 +31,20 @@ const AddRoute = () => {
     handleSubmit,
     register,
     formState: { errors, isSubmitting },
+    control,
+    setValue,
     reset,
   } = methods;
 
   const onSubmit = async (data: AddRouteInput) => {
-    console.log("Route Data:", data);
-    await new Promise((resolve) => setTimeout(resolve, 1500));
-    reset();
+    try {
+      await createRoute(data);
+      toast.success("Route created successfully!");
+      reset();
+    } catch (err: any) {
+      toast.error("Failed to create route");
+      console.error("Error creating route:", err);
+    }
   };
 
   return (
@@ -37,10 +52,12 @@ const AddRoute = () => {
       <FormProvider {...methods}>
         <AddRouteForm
           onSubmit={onSubmit}
-          register={register}
           handleSubmit={handleSubmit}
+          register={register}
           errors={errors}
           isSubmitting={isSubmitting}
+          control={control}
+          setValue={setValue}
         />
       </FormProvider>
     </HeaderWrapper>

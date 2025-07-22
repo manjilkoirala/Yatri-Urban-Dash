@@ -1,37 +1,11 @@
 import { z } from "zod";
 
 export const addDriverSchema = z.object({
-  name: z
-    .string()
-    .trim()
-    .min(2, "Name is required")
-    .refine((val) => val.length > 0, {
-      message: "Name cannot be empty or only spaces",
-    }),
-
-  email: z.string().trim().email("Invalid email"),
-
-  phoneNumber: z
-    .string()
-    .trim()
-    .length(10, "Phone number must be exactly 10 digits")
-    .refine((val) => /^\d+$/.test(val), {
-      message: "Phone number must contain only digits",
-    }),
-
-  licenseNumber: z
-    .string()
-    .trim()
-    .min(5, "License number is required")
-    .refine((val) => val.length > 0, {
-      message: "License number cannot be empty or only spaces",
-    }),
-
-  address: z
-    .string()
-    .trim()
-    .min(5, "Address is required")
-    .refine((val) => val.length > 0, {
-      message: "Address cannot be empty or only spaces",
-    }),
+  firstName: z.string().min(1, "First name is required"),
+  lastName: z.string().min(1, "Last name is required"),
+  email: z.string().email("Please enter a valid email address"),
+  phoneNumber: z.string().min(1, "Phone number is required"),
+  licenseNumber: z.string().min(1, "License number is required"),
 });
+
+export type AddDriverInput = z.infer<typeof addDriverSchema>;

@@ -2,8 +2,8 @@
 
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardFooter } from "@/components/ui/card";
-import { PlusCircle, ArrowRight } from "lucide-react";
-import { useFieldArray, useFormContext, useWatch } from "react-hook-form";
+import { PlusCircle, Trash2 } from "lucide-react";
+import { useFieldArray, useWatch } from "react-hook-form";
 
 export default function AddRouteForm({
   onSubmit,
@@ -11,9 +11,9 @@ export default function AddRouteForm({
   register,
   errors,
   isSubmitting,
+  control,
+  setValue,
 }: any) {
-  const { control } = useFormContext();
-
   const {
     fields: stopFields,
     append: appendStop,
@@ -23,159 +23,183 @@ export default function AddRouteForm({
     name: "stops",
   });
 
-  const { append: appendFare, remove: removeFare } = useFieldArray({
-    control,
-    name: "fares",
-  });
+  const fares: number[][] = useWatch({ control, name: "fares" }) || [];
+  const stops = useWatch({ control, name: "stops" }) || [];
 
-  // Ensure at least one stop and fare field exists
-  if (stopFields.length === 0) {
-    appendStop("");
-    appendFare(0);
-  }
+  const handleAddStop = () => {
+    appendStop({ name: "", gps: "" });
 
-  // Watch all stops to check if any are empty
-  const stops: string[] = useWatch({ control, name: "stops" });
-  const origin: string = useWatch({ control, name: "origin" });
+    const newRow = Array(fares.length + 1).fill(0);
+    const newFares = fares.map((row) => [...row, 0]);
+    newFares.push(newRow);
 
-  const isAddDisabled = stops?.some((stop) => !stop?.trim()) || !origin?.trim();
-
-  const addStopWithFare = () => {
-    appendStop("");
-    appendFare(0);
+    setValue("fares", newFares);
   };
 
-  const removeStopWithFare = (index: number) => {
+  const handleRemoveStop = (index: number) => {
     removeStop(index);
-    removeFare(index);
+
+    const newFares = fares
+      .filter((_, i) => i !== index)
+      .map((row) => row.filter((_, j) => j !== index));
+
+    setValue("fares", newFares);
   };
 
-  // Function to get the "from" location for each fare
-  const getFromLocation = (index: number) => {
-    if (index === 0) return origin || "Origin";
-    return stops[index - 1] || `Stop ${index}`;
+  const handleFareChange = (value: string, i: number, j: number) => {
+    const updated = fares.map((row) => [...row]);
+    const parsed = parseFloat(value);
+    updated[i][j] = isNaN(parsed) ? 0 : parsed;
+
+    setValue("fares", updated);
   };
 
   return (
-    <Card className="w-full bg-white shadow-md">
+    <Card className="w-full bg-white shadow-lg rounded-xl border">
       <form
         onSubmit={handleSubmit(onSubmit)}
-        className="flex flex-col gap-4 w-full"
+        className="flex flex-col gap-6 w-full p-4"
       >
         <CardContent className="space-y-6">
-          {/* Origin */}
+          {/* Route Name */}
           <div>
-            <label htmlFor="origin" className="block text-sm font-medium">
-              Origin<span className="text-red-500">*</span>
+            <label htmlFor="name" className="block text-sm font-medium">
+              Route Name <span className="text-red-500">*</span>
             </label>
             <input
-              {...register("origin")}
-              id="origin"
+              {...register("name")}
+              id="name"
               type="text"
-              placeholder="Enter origin location"
-              className="mt-1 block w-full border rounded px-3 py-2"
+              placeholder="Enter route name"
+              className="mt-1 block w-full border rounded-md px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
             />
-            {errors.origin && (
-              <p className="text-sm text-red-500">{errors.origin.message}</p>
+            {errors.name && (
+              <p className="text-sm text-red-500 mt-1">{errors.name.message}</p>
             )}
           </div>
 
-          {/* Stops with Fares */}
+          {/* Stops Section */}
           <div className="space-y-4">
-            <div className="flex items-center justify-between">
-              <h2 className="text-sm font-medium">Stops & Fares</h2>
-            </div>
+            <h2 className="text-base font-semibold text-gray-700">Stops</h2>
 
             {stopFields.map((field, index) => (
               <div
                 key={field.id}
-                className="space-y-3 p-4 border rounded-lg bg-gray-50"
+                className="grid grid-cols-12 gap-3 items-end border p-4 rounded-lg bg-gray-50"
               >
-                {/* Stop Input */}
-                <div className="grid grid-cols-12 gap-2">
+                <div className="col-span-5">
+                  <label className="text-xs font-medium text-gray-600">
+                    Stop Name
+                  </label>
                   <input
-                    {...register(`stops.${index}`)}
-                    type="text"
+                    {...register(`stops.${index}.name`)}
                     placeholder={`Stop ${index + 1}`}
-                    className="col-span-10 border rounded px-3 py-2"
+                    className="w-full border rounded-md px-4 py-2 text-sm"
                   />
+                  {errors.stops?.[index]?.name && (
+                    <p className="text-xs text-red-500 mt-1">
+                      {errors.stops[index]?.name?.message}
+                    </p>
+                  )}
+                </div>
 
+                <div className="col-span-5">
+                  <label className="text-xs font-medium text-gray-600">
+                    GPS (lat,lng)
+                  </label>
+                  <input
+                    {...register(`stops.${index}.gps`)}
+                    placeholder="27.7172,85.3240"
+                    className="w-full border rounded-md px-4 py-2 text-sm"
+                  />
+                  {errors.stops?.[index]?.gps && (
+                    <p className="text-xs text-red-500 mt-1">
+                      {errors.stops[index]?.gps?.message}
+                    </p>
+                  )}
+                </div>
+
+                <div className="col-span-2 flex justify-end">
                   <Button
                     type="button"
                     variant="destructive"
-                    className="col-span-2"
-                    onClick={() => removeStopWithFare(index)}
-                    disabled={stopFields.length === 1}
+                    onClick={() => handleRemoveStop(index)}
+                    disabled={stopFields.length <= 2}
+                    className="px-3 py-2"
                   >
-                    Remove
+                    <Trash2 size={16} />
                   </Button>
                 </div>
-
-                {/* Fare Input with Route Display */}
-                <div className="flex items-center gap-2">
-                  <div className="flex items-center gap-2 flex-1">
-                    <span className="text-sm font-medium text-gray-600">
-                      {getFromLocation(index)}
-                    </span>
-                    <ArrowRight size={16} className="text-gray-400" />
-                    <span className="text-sm font-medium text-gray-600">
-                      {stops[index] || `Stop ${index + 1}`}
-                    </span>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <label className="text-sm font-medium text-gray-600">
-                      Fare:
-                    </label>
-                    <input
-                      {...register(`fares.${index}`, { valueAsNumber: true })}
-                      type="number"
-                      min="0"
-                      step="0.01"
-                      placeholder="0.00"
-                      className="w-24 border rounded px-3 py-2"
-                    />
-                  </div>
-                </div>
-
-                {/* Error Messages */}
-                {errors.stops?.[index] && (
-                  <p className="text-sm text-red-500">
-                    {errors.stops[index]?.message}
-                  </p>
-                )}
-                {errors.fares?.[index] && (
-                  <p className="text-sm text-red-500">
-                    {errors.fares[index]?.message}
-                  </p>
-                )}
               </div>
             ))}
-
-            {/* Global errors */}
-            {errors.stops && typeof errors.stops.message === "string" && (
-              <p className="text-sm text-red-500">{errors.stops.message}</p>
-            )}
-            {errors.fares && typeof errors.fares.message === "string" && (
-              <p className="text-sm text-red-500">{errors.fares.message}</p>
-            )}
           </div>
+
+          {/* Pairwise Fare Inputs */}
+          {stopFields.length >= 2 && (
+            <div className="space-y-4">
+              <h2 className="text-base font-semibold text-gray-700">
+                Fare Between Stops
+              </h2>
+
+              {stopFields.map((_, i) =>
+                stopFields.map((_, j) => {
+                  if (i >= j) return null;
+
+                  const fromName = stops[i]?.name || `Stop ${i + 1}`;
+                  const toName = stops[j]?.name || `Stop ${j + 1}`;
+
+                  return (
+                    <div
+                      key={`${i}-${j}`}
+                      className="grid grid-cols-12 gap-2 items-center"
+                    >
+                      <div className="col-span-6 text-sm text-gray-700">
+                        {fromName} → {toName}
+                      </div>
+                      <div className="col-span-6">
+                        <input
+                          type="number"
+                          step="0.01"
+                          min="0"
+                          placeholder="Enter fare"
+                          className="w-full border rounded-md px-4 py-2 text-sm"
+                          value={fares?.[i]?.[j] ?? ""}
+                          onChange={(e) =>
+                            handleFareChange(e.target.value, i, j)
+                          }
+                        />
+                      </div>
+                    </div>
+                  );
+                }),
+              )}
+
+              {errors.fares && (
+                <p className="text-sm text-red-500 mt-2">
+                  {errors.fares.message}
+                </p>
+              )}
+            </div>
+          )}
         </CardContent>
 
-        <CardFooter className="flex flex-col w-full items-start">
-          <div className="w-full flex items-end flex-col mb-3">
-            <Button
-              type="button"
-              variant="secondary"
-              onClick={addStopWithFare}
-              disabled={isAddDisabled}
-              className="gap-2 bg-green-500 text-white p-2 hover:bg-blue-300"
-            >
-              <PlusCircle size={16} />
-              Add Stop
-            </Button>
-          </div>
+        {/* Buttons */}
+        <CardFooter className="flex flex-col items-start gap-4 mt-4">
+          <Button
+            type="button"
+            variant="secondary"
+            onClick={handleAddStop}
+            className="gap-2 bg-green-500 text-white hover:bg-green-600 px-4 py-2 rounded-md text-sm font-medium"
+          >
+            <PlusCircle size={16} />
+            Add Stop
+          </Button>
 
-          <Button type="submit" disabled={isSubmitting}>
+          <Button
+            type="submit"
+            disabled={isSubmitting}
+            className="px-6 py-2 text-white bg-blue-600 hover:bg-blue-700 rounded-md text-sm font-semibold"
+          >
             {isSubmitting ? "Adding..." : "Add Route"}
           </Button>
         </CardFooter>

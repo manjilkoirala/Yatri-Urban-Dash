@@ -108,8 +108,6 @@ export function DataTable<TData extends object, TValue>({
       rangeWithDots.push(lastPage);
     }
 
-    console.log("range", range, rangeWithDots);
-
     return rangeWithDots;
   };
 

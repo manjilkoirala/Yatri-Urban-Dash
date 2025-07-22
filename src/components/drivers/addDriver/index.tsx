@@ -13,20 +13,36 @@ export default function AddDriverForm({
   return (
     <Card className="w-full bg-white shadow-md">
       <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-4">
-        <CardContent className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          {/* Name */}
+        <CardContent className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          {/* First Name */}
           <div>
             <label className="text-sm font-medium">
-              Name<span className="text-red-500">*</span>
+              First Name<span className="text-red-500">*</span>
             </label>
             <input
-              {...register("name")}
+              {...register("firstName")}
               type="text"
-              placeholder="Driver's Name"
+              placeholder="First Name"
               className="mt-1 w-full border rounded px-3 py-2"
             />
-            {errors.name && (
-              <p className="text-sm text-red-500">{errors.name.message}</p>
+            {errors.firstName && (
+              <p className="text-sm text-red-500">{errors.firstName.message}</p>
+            )}
+          </div>
+
+          {/* Last Name */}
+          <div>
+            <label className="text-sm font-medium">
+              Last Name<span className="text-red-500">*</span>
+            </label>
+            <input
+              {...register("lastName")}
+              type="text"
+              placeholder="Last Name"
+              className="mt-1 w-full border rounded px-3 py-2"
+            />
+            {errors.lastName && (
+              <p className="text-sm text-red-500">{errors.lastName.message}</p>
             )}
           </div>
 
@@ -65,7 +81,7 @@ export default function AddDriverForm({
           </div>
 
           {/* License Number */}
-          <div>
+          <div className="md:col-span-2">
             <label className="text-sm font-medium">
               License Number<span className="text-red-500">*</span>
             </label>
@@ -79,22 +95,6 @@ export default function AddDriverForm({
               <p className="text-sm text-red-500">
                 {errors.licenseNumber.message}
               </p>
-            )}
-          </div>
-
-          {/* Address */}
-          <div className="md:col-span-2">
-            <label className="text-sm font-medium">
-              Address<span className="text-red-500">*</span>
-            </label>
-            <input
-              {...register("address")}
-              type="text"
-              placeholder="Address"
-              className="mt-1 w-full border rounded px-3 py-2"
-            />
-            {errors.address && (
-              <p className="text-sm text-red-500">{errors.address.message}</p>
             )}
           </div>
         </CardContent>

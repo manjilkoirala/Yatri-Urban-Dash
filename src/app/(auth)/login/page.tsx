@@ -1,25 +1,48 @@
 "use client";
-import LoginForm from "@/components/login";
+import LoginForm from "@/components/auth/login";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { loginSchema } from "@/lib/utils/validations/loginSchema";
-import { z } from "zod";
+import {
+  loginSchema,
+  LoginSchemaType,
+} from "@/lib/utils/validations/loginSchema";
+import { login } from "@/lib/api/api";
+import { toast } from "sonner";
+import { useRouter } from "next/navigation";
+import Cookies from "js-cookie";
 
 export default function LoginPage() {
-  type LoginFormInputs = z.infer<typeof loginSchema>;
-
+  const router = useRouter();
   const {
     register,
     handleSubmit,
     formState: { errors, isSubmitting },
-  } = useForm<LoginFormInputs>({
+  } = useForm<LoginSchemaType>({
     resolver: zodResolver(loginSchema),
   });
 
-  const handleLogin = async (data: { email: string; password: string }) => {
-    // TODO: implement API logic here
-    console.log("Login data", data);
-    await new Promise((resolve) => setTimeout(resolve, 1500)); // simulate loading
+  const handleLogin = async (data: LoginSchemaType) => {
+    try {
+      const response = await login(data);
+      console.log("Login response:", response);
+
+      // Store the token if it exists in the response
+      if (response.accessToken) {
+        Cookies.set("token", response.accessToken, {
+          expires: 7, // Set cookie to expire in 7 days
+        });
+      }
+
+      toast.success("Login successful!");
+
+      // Redirect to dashboard or home page
+      router.push("/vehicles");
+    } catch (error: any) {
+      console.error("Login error:", error);
+      const errorMessage =
+        error?.response?.data?.message || "Login failed. Please try again.";
+      toast.error(errorMessage);
+    }
   };
 
   return (

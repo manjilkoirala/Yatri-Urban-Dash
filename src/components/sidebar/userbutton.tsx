@@ -6,6 +6,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { logout } from "@/lib/utils/logout";
 
 import { ChevronDown, LogOut, User } from "lucide-react";
 
@@ -44,7 +45,7 @@ const UserProfile: React.FC = () => {
           </Link>
           <DropdownMenuSeparator />
           <DropdownMenuItem
-            // onClick={() => logout()}
+            onClick={() => logout()}
             className="flex items-center gap-2 cursor-pointer"
           >
             <LogOut className="w-5 h-5" /> Logout

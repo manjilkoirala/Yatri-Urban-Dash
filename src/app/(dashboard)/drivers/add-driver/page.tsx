@@ -2,15 +2,19 @@
 
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { z } from "zod";
 import HeaderWrapper from "@/components/headerWrapper";
 
-import { addDriverSchema } from "@/lib/utils/validations/driverSchema";
+import {
+  AddDriverInput,
+  addDriverSchema,
+} from "@/lib/utils/validations/driverSchema";
 import AddDriverForm from "@/components/drivers/addDriver";
+import { useRouter } from "next/navigation";
+import { createDriver } from "@/lib/api/api";
+import { toast } from "sonner";
 
 const AddDriver = () => {
-  type AddDriverInput = z.infer<typeof addDriverSchema>;
-
+  const router = useRouter();
   const {
     register,
     handleSubmit,
@@ -21,11 +25,16 @@ const AddDriver = () => {
   });
 
   const onSubmit = async (data: AddDriverInput) => {
-    console.log("Driver data submitted:", data);
-    await new Promise((resolve) => setTimeout(resolve, 1500));
-    reset();
+    try {
+      await createDriver(data);
+      reset();
+      toast.success("Driver added successfully!");
+      router.back();
+    } catch (error: any) {
+      console.error("Error submitting driver form:", error);
+      toast.error("Failed to add driver. Please try again.", error.message);
+    }
   };
-
   return (
     <HeaderWrapper title="Add Driver">
       <AddDriverForm
