@@ -8,9 +8,11 @@ import { createRoute } from "@/lib/api/api";
 import HeaderWrapper from "@/components/headerWrapper";
 import AddRouteForm from "@/components/routes/addRoutes";
 import { toast } from "sonner";
+import { useRouter } from "next/navigation";
 
 const AddRoute = () => {
   type AddRouteInput = z.infer<typeof addRouteSchema>;
+  const router = useRouter();
 
   const methods = useForm<AddRouteInput>({
     resolver: zodResolver(addRouteSchema),
@@ -40,6 +42,7 @@ const AddRoute = () => {
     try {
       await createRoute(data);
       toast.success("Route created successfully!");
+      router.back();
       reset();
     } catch (err: any) {
       toast.error("Failed to create route");

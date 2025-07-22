@@ -61,7 +61,7 @@ export default function ResetPasswordClientPage() {
       const response = await resetPassword(apiData);
       console.log("Reset password response:", response);
       toast.success(
-        "Password reset successfully! You can now login with your new password."
+        "Password reset successfully! You can now login with your new password.",
       );
 
       // Navigate to login page

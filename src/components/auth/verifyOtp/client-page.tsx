@@ -57,7 +57,7 @@ export default function OtpVerifyClientPage() {
 
       // Navigate to reset password page with verification token or identifier
       router.push(
-        `/reset-password?token=${encodeURIComponent(response.token || response.resetToken || "")}&role=${encodeURIComponent(data.role)}&identifier=${encodeURIComponent(data.identifier)}`
+        `/reset-password?token=${encodeURIComponent(response.token || response.resetToken || "")}&role=${encodeURIComponent(data.role)}&identifier=${encodeURIComponent(data.identifier)}`,
       );
     } catch (error: any) {
       console.error("Error verifying OTP:", error);
