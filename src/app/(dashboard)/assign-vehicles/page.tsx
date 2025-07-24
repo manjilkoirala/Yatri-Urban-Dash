@@ -1,39 +1,38 @@
 "use client";
 
-import { AssignmentCard } from "@/components/assignVehicles";
+import AssignOwnersToVehicle from "@/components/assignVehicles";
 import HeaderWrapper from "@/components/headerWrapper";
-import { AssignmentStatus } from "@/components/ui/assignment-status";
-import { OwnerInfo } from "@/components/ui/owner-info";
-import { VehicleInfo } from "@/components/ui/vehicle-info";
 import { Owner } from "@/interfaces/owners";
 import { Vehicle } from "@/interfaces/vehicles";
-import React from "react";
 
 const AssignVehiclesPage = () => {
   const owners: Owner[] = [
     {
-      id: "1",
-      name: "John Smith",
+      id: 1,
+      firstName: "John",
+      lastName: "Smith",
       email: "john.smith@email.com",
-      phone: "+1 (555) 123-4567",
-      address: "123 Main St, New York, NY 10001",
-      licenseNumber: "DL123456789",
+      phoneNumber: "+1 (555) 123-4567",
+      bankName: "Bank of America",
+      createdAt: "2024-01-01",
     },
     {
-      id: "2",
-      name: "Sarah Johnson",
+      id: 2,
+      firstName: "Sarah",
+      lastName: "Johnson",
       email: "sarah.johnson@email.com",
-      phone: "+1 (555) 987-6543",
-      address: "456 Oak Ave, Los Angeles, CA 90210",
-      licenseNumber: "DL987654321",
+      phoneNumber: "+1 (555) 987-6543",
+      bankName: "Chase Bank",
+      createdAt: "2024-01-02",
     },
     {
-      id: "3",
-      name: "Michael Brown",
+      id: 3,
+      firstName: "Michael",
+      lastName: "Brown",
       email: "michael.brown@email.com",
-      phone: "+1 (555) 456-7890",
-      address: "789 Pine Rd, Chicago, IL 60601",
-      licenseNumber: "DL456789123",
+      phoneNumber: "+1 (555) 456-7890",
+      bankName: "Wells Fargo",
+      createdAt: "2024-01-03",
     },
   ];
 
@@ -69,30 +68,10 @@ const AssignVehiclesPage = () => {
       mileage: 25000,
     },
   ];
+
   return (
-    <HeaderWrapper title="Assign Vehicles">
-      <AssignmentCard
-        title="Assign Owner to Vehicle"
-        primaryLabel="Owner"
-        secondaryLabel="Vehicle"
-        primaryOptions={owners}
-        secondaryOptions={vehicles}
-        getPrimaryDisplay={(owner) => owner.name}
-        getSecondaryDisplay={(vehicle) =>
-          `${vehicle.year} ${vehicle.make} ${vehicle.model} (${vehicle.licensePlate})`
-        }
-        primaryInfoComponent={(owner) => (
-          <OwnerInfo owner={owner} title={"Owner"} />
-        )}
-        secondaryInfoComponent={(vehicle) => <VehicleInfo vehicle={vehicle} />}
-        AssignmentStatusComponent={({ selectedPrimary, selectedSecondary }) => (
-          <AssignmentStatus
-            selectedAssignee={selectedPrimary}
-            selectedVehicle={selectedSecondary}
-            assigneeLabel="Owner"
-          />
-        )}
-      />
+    <HeaderWrapper title="Assign Vehicle to Multiple Owners">
+      <AssignOwnersToVehicle owners={owners} vehicles={vehicles} />
     </HeaderWrapper>
   );
 };

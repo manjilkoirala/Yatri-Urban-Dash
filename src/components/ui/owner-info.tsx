@@ -11,23 +11,27 @@ function OwnerInfo({ owner, title }: { owner: Owner; title: string }) {
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <div>
           <p className="text-sm font-medium text-gray-500">Name</p>
-          <p className="text-gray-900">{owner.name}</p>
+          <p className="text-gray-900">
+            {owner.firstName} {owner.lastName}
+          </p>
         </div>
         <div>
           <p className="text-sm font-medium text-gray-500">Email</p>
           <p className="text-gray-900">{owner.email}</p>
         </div>
         <div>
-          <p className="text-sm font-medium text-gray-500">Phone</p>
-          <p className="text-gray-900">{owner.phone}</p>
+          <p className="text-sm font-medium text-gray-500">Phone Number</p>
+          <p className="text-gray-900">{owner.phoneNumber}</p>
         </div>
         <div>
-          <p className="text-sm font-medium text-gray-500">License Number</p>
-          <p className="text-gray-900">{owner.licenseNumber}</p>
+          <p className="text-sm font-medium text-gray-500">Bank Name</p>
+          <p className="text-gray-900">{owner.bankName}</p>
         </div>
-        <div className="md:col-span-2">
-          <p className="text-sm font-medium text-gray-500">Address</p>
-          <p className="text-gray-900">{owner.address}</p>
+        <div>
+          <p className="text-sm font-medium text-gray-500">Created At</p>
+          <p className="text-gray-900">
+            {new Date(owner.createdAt).toLocaleDateString()}
+          </p>
         </div>
       </div>
     </div>

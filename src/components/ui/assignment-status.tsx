@@ -6,7 +6,14 @@ function AssignmentStatus({
   selectedVehicle,
   assigneeLabel = "Assignee",
 }: AssignmentStatusProps) {
-  if (!selectedAssignee || !selectedVehicle) {
+  const isMultiple = Array.isArray(selectedAssignee);
+
+  const noAssigneeSelected =
+    !selectedAssignee ||
+    (isMultiple && selectedAssignee.length === 0) ||
+    !selectedVehicle;
+
+  if (noAssigneeSelected) {
     return (
       <div className="bg-gray-50 rounded-lg p-6 text-center">
         <svg
@@ -48,10 +55,15 @@ function AssignmentStatus({
         </svg>
         Assignment Ready
       </h3>
-      <div className="bg-white rounded-md p-4 mb-4">
-        <p className="text-sm text-gray-600 mb-2">
+
+      <div className="bg-white rounded-md p-4 mb-4 space-y-2">
+        <p className="text-sm text-gray-600">
           <span className="font-medium">{assigneeLabel}:</span>{" "}
-          {selectedAssignee.name}
+          {isMultiple
+            ? selectedAssignee
+                .map((a) => `${a.firstName} ${a.lastName}`)
+                .join(", ")
+            : `${selectedAssignee.firstName} ${selectedAssignee.lastName}`}
         </p>
         <p className="text-sm text-gray-600">
           <span className="font-medium">Vehicle:</span> {selectedVehicle.year}{" "}
@@ -59,6 +71,7 @@ function AssignmentStatus({
           {selectedVehicle.licensePlate})
         </p>
       </div>
+
       <Button className="w-full" type="submit">
         Save
       </Button>

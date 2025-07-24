@@ -1,8 +1,9 @@
-export interface Owner {
-  id: string;
-  name: string;
+export type Owner = {
+  id: number;
+  firstName: string;
+  lastName: string;
   email: string;
-  phone: string;
-  address: string;
-  licenseNumber: string;
-}
+  phoneNumber: string;
+  bankName: string;
+  createdAt: string;
+};
