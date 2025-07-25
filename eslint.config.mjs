@@ -15,8 +15,8 @@ const eslintConfig = [
     rules: {
       semi: ["error"],
       "no-unused-vars": ["warn", { argsIgnorePattern: "^_" }],
-      quotes: ["error", "double"],
       "prefer-template": "error",
+      "@typescript-eslint/no-explicit-any": "off",
     },
   }),
 ];
