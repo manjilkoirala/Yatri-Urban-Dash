@@ -1,11 +1,43 @@
+"use client";
 import HeaderWrapper from "@/components/headerWrapper";
 import RouteDetailsPage from "@/components/routes/details";
-import React from "react";
+import { Spinner } from "@/components/spinLoader";
+import { getRouteById } from "@/lib/api/api";
+import { useParams } from "next/navigation";
+import React, { useEffect, useState } from "react";
 
 const RouteDetails = () => {
+  const params = useParams();
+  const routeId = params?.id as string;
+  const [routeData, setRouteData] = useState<any>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const fetchRoutes = async () => {
+      try {
+        const response = await getRouteById(routeId);
+        console.log("res", response);
+        setRouteData(response?.data);
+        setLoading(false);
+      } catch (error) {
+        console.log(error);
+      } finally {
+        setLoading(false);
+      }
+    };
+    fetchRoutes();
+  }, [routeId]);
+
+  if (loading) {
+    return (
+      <div className="flex justify-center items-center mt-4">
+        <Spinner size={"medium"} className="text-gray-500" />
+      </div>
+    );
+  }
   return (
     <HeaderWrapper title="Route Details">
-      <RouteDetailsPage params={{ id: "1" }} />
+      <RouteDetailsPage route={routeData} />
     </HeaderWrapper>
   );
 };
