@@ -23,7 +23,7 @@ type Props = {
 
 const AssignDriverToVehicle = ({ drivers, vehicles }: Props) => {
   const [selectedDriverId, setSelectedDriverId] = useState<number | null>(null);
-  const [selectedVehicleId, setSelectedVehicleId] = useState<string>("");
+  const [selectedVehicleId, setSelectedVehicleId] = useState<number>(0);
 
   const selectedDriver = drivers.find((d) => d.id === selectedDriverId) || null;
   const selectedVehicle =
@@ -51,7 +51,7 @@ const AssignDriverToVehicle = ({ drivers, vehicles }: Props) => {
                     className="w-full justify-between pl-2 pr-2"
                   >
                     {selectedVehicle
-                      ? `${selectedVehicle.year} ${selectedVehicle.make} ${selectedVehicle.model} (${selectedVehicle.licensePlate})`
+                      ? `${selectedVehicle.chassisNumber}`
                       : "Choose vehicle..."}
                     <ChevronDownIcon className="ml-2 h-4 w-4 text-muted-foreground" />
                   </Button>
@@ -62,7 +62,7 @@ const AssignDriverToVehicle = ({ drivers, vehicles }: Props) => {
                       key={vehicle.id}
                       onSelect={() => setSelectedVehicleId(vehicle.id)}
                     >
-                      {`${vehicle.year} ${vehicle.make} ${vehicle.model} (${vehicle.licensePlate})`}
+                      {`${vehicle.chassisNumber}`}
                     </DropdownMenuItem>
                   ))}
                 </DropdownMenuContent>

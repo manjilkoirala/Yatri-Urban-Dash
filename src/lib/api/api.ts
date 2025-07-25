@@ -85,9 +85,11 @@ export const login = async (data: LoginSchemaType) => {
   }
 };
 
-export const getOwners = async () => {
+export const getOwners = async (
+  params: Record<string, string | number | undefined> = {},
+) => {
   try {
-    const response = await apiClient.get("/owner");
+    const response = await apiClient.get("/owner", params);
     return response.data;
   } catch (error) {
     console.error("Error fetching owners:", error);
@@ -95,9 +97,11 @@ export const getOwners = async () => {
   }
 };
 
-export const getDrivers = async () => {
+export const getDrivers = async (
+  params: Record<string, string | number | undefined> = {},
+) => {
   try {
-    const response = await apiClient.get("/driver");
+    const response = await apiClient.get("/driver", params);
     return response.data;
   } catch (error) {
     console.error("Error fetching drivers:", error);
@@ -132,6 +136,67 @@ export const getRoutes = async () => {
     return response.data;
   } catch (error) {
     console.error("Error fetching routes:", error);
+    throw error; // Re-throw the error for further handling
+  }
+};
+
+// assign vehicle to owner (http://localhost:3000/vehicle/assign-owner)
+export const assignVehicles = async (data: {
+  vehicleId: number;
+  ownerId: number;
+}) => {
+  try {
+    const response = await apiClient.patch("/vehicle/assign-owner", data);
+    return response.data;
+  } catch (error) {
+    console.error("Error creating driver:", error);
+    throw error; // Re-throw the error for further handling
+  }
+};
+
+// assign vehicle to driver (http://localhost:3000/vehicle/assign-owner)
+export const assignDrivers = async (data: {
+  vehicleId: number;
+  driverId: number;
+}) => {
+  try {
+    const response = await apiClient.patch("/vehicle/assign-driver", data);
+    return response.data;
+  } catch (error) {
+    console.error("Error creating driver:", error);
+    throw error; // Re-throw the error for further handling
+  }
+};
+
+// get owner by id
+export const getOwnerById = async (ownerId: string) => {
+  try {
+    const response = await apiClient.get(`/owner/${ownerId}`);
+    return response.data;
+  } catch (error) {
+    console.error("Error fetching owners:", error);
+    throw error; // Re-throw the error for further handling
+  }
+};
+
+// get driver by id
+export const getDriverById = async (driverId: string) => {
+  try {
+    const response = await apiClient.get(`/driver/${driverId}`);
+    return response.data;
+  } catch (error) {
+    console.error("Error fetching owners:", error);
+    throw error; // Re-throw the error for further handling
+  }
+};
+
+// get driver by id
+export const getRouteById = async (routeId: string) => {
+  try {
+    const response = await apiClient.get(`/route/${routeId}`);
+    return response.data;
+  } catch (error) {
+    console.error("Error fetching owners:", error);
     throw error; // Re-throw the error for further handling
   }
 };

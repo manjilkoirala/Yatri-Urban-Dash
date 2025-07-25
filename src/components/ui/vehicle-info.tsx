@@ -11,32 +11,14 @@ function VehicleInfo({ vehicle }: { vehicle: Vehicle }) {
       </h3>
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <div>
-          <p className="text-sm font-medium text-gray-500">Make & Model</p>
-          <p className="text-gray-900">
-            {vehicle.make} {vehicle.model}
+          <p className="text-sm font-medium text-gray-500">Chassis Number</p>
+          <p className="text-gray-900">{vehicle.chassisNumber}</p>
+        </div>
+        <div>
+          <p className="text-sm font-medium text-gray-500">
+            Registration Number
           </p>
-        </div>
-        <div>
-          <p className="text-sm font-medium text-gray-500">Year</p>
-          <p className="text-gray-900">{vehicle.year}</p>
-        </div>
-        <div>
-          <p className="text-sm font-medium text-gray-500">License Plate</p>
-          <p className="text-gray-900">{vehicle.licensePlate}</p>
-        </div>
-        <div>
-          <p className="text-sm font-medium text-gray-500">Color</p>
-          <p className="text-gray-900">{vehicle.color}</p>
-        </div>
-        <div>
-          <p className="text-sm font-medium text-gray-500">VIN</p>
-          <p className="text-gray-900 text-sm">{vehicle.vin}</p>
-        </div>
-        <div>
-          <p className="text-sm font-medium text-gray-500">Mileage</p>
-          <p className="text-gray-900">
-            {vehicle.mileage.toLocaleString()} miles
-          </p>
+          <p className="text-gray-900">{vehicle.registrationNumber}</p>
         </div>
       </div>
     </div>

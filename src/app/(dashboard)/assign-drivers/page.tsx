@@ -38,39 +38,33 @@ const AssignDriversPage = () => {
 
   const vehicles: Vehicle[] = [
     {
-      id: "1",
-      make: "Toyota",
-      model: "Camry",
-      year: 2022,
-      vin: "1HGBH41JXMN109186",
-      licensePlate: "ABC-1234",
-      color: "Silver",
-      mileage: 15000,
+      id: 1,
+      chassisNumber: "JH4KA8260MC000001",
+      registrationNumber: "BA 2 KHA 1234",
+      createdAt: "2025-07-20T10:15:30.000Z",
     },
     {
-      id: "2",
-      make: "Honda",
-      model: "Civic",
-      year: 2023,
-      vin: "2HGFC2F59NH123456",
-      licensePlate: "XYZ-5678",
-      color: "Blue",
-      mileage: 8500,
+      id: 2,
+      chassisNumber: "1HGCM82633A004352",
+      registrationNumber: "GA 1 PA 5678",
+      createdAt: "2025-07-21T14:22:10.000Z",
     },
     {
-      id: "3",
-      make: "Ford",
-      model: "F-150",
-      year: 2021,
-      vin: "1FTFW1ET5DFC12345",
-      licensePlate: "DEF-9012",
-      color: "Red",
-      mileage: 25000,
+      id: 3,
+      chassisNumber: "WDBUF56X88B304123",
+      registrationNumber: "LU 5 KA 9876",
+      createdAt: "2025-07-22T08:47:50.000Z",
+    },
+    {
+      id: 4,
+      chassisNumber: "3FAFP31391R123456",
+      registrationNumber: "KO 3 MA 4444",
+      createdAt: "2025-07-23T12:00:00.000Z",
     },
   ];
 
   return (
-    <HeaderWrapper title="Assign Driver to Vehicle">
+    <HeaderWrapper title="Driver Assignment">
       <AssignDriverToVehicle drivers={drivers} vehicles={vehicles} />
     </HeaderWrapper>
   );

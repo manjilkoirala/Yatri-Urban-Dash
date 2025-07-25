@@ -15,29 +15,47 @@ import { Vehicle } from "@/interfaces/vehicles";
 import { OwnerInfo } from "@/components/ui/owner-info";
 import { VehicleInfo } from "@/components/ui/vehicle-info";
 import { AssignmentStatus } from "@/components/ui/assignment-status";
+import { assignVehicles } from "@/lib/api/api";
+import { toast } from "sonner";
 
-type AssignOwnersToVehicleProps = {
+type AssignOwnerToVehicleProps = {
   owners: Owner[];
   vehicles: Vehicle[];
 };
 
-const AssignOwnersToVehicle = ({
+const AssignOwnerToVehicle = ({
   owners,
   vehicles,
-}: AssignOwnersToVehicleProps) => {
-  const [selectedVehicleId, setSelectedVehicleId] = useState<string>("");
-  const [selectedOwnerIds, setSelectedOwnerIds] = useState<number[]>([]);
+}: AssignOwnerToVehicleProps) => {
+  const [selectedVehicleId, setSelectedVehicleId] = useState<number>(0);
+  const [selectedOwnerId, setSelectedOwnerId] = useState<number | null>(null);
 
   const selectedVehicle =
     vehicles.find((v) => v.id === selectedVehicleId) || null;
-  const selectedOwners = owners.filter((o) => selectedOwnerIds.includes(o.id));
+  const selectedOwner = owners.find((o) => o.id === selectedOwnerId) || null;
 
-  const toggleOwner = (id: number) => {
-    setSelectedOwnerIds((prev) =>
-      prev.includes(id)
-        ? prev.filter((ownerId) => ownerId !== id)
-        : [...prev, id]
-    );
+  const handleSave = async (ownerId: number, vehicleId: number) => {
+    console.log("Saving assignment:");
+    console.log("Owner ID:", ownerId);
+    console.log("Vehicle ID:", vehicleId);
+
+    try {
+      const response = await assignVehicles({
+        vehicleId: Number(vehicleId),
+        ownerId: Number(ownerId),
+      });
+      if (response.status === "success") {
+        toast.success("Vehicle assigned successfully!");
+        setSelectedVehicleId(0);
+        setSelectedOwnerId(null);
+      }
+    } catch (error: any) {
+      console.log(error);
+      const errorMessage =
+        error?.response?.data?.message ||
+        "Failed to send reset code. Please try again.";
+      toast.error(errorMessage);
+    }
   };
 
   return (
@@ -47,7 +65,7 @@ const AssignOwnersToVehicle = ({
         <Card>
           <CardContent className="space-y-6">
             <h2 className="text-xl font-semibold text-gray-800">
-              Assign Owners to Vehicle
+              Assign Owner to Vehicle
             </h2>
 
             {/* Vehicle Dropdown */}
@@ -62,7 +80,7 @@ const AssignOwnersToVehicle = ({
                     className="w-full justify-between pl-2 pr-2"
                   >
                     {selectedVehicle
-                      ? `${selectedVehicle.year} ${selectedVehicle.make} ${selectedVehicle.model} (${selectedVehicle.licensePlate})`
+                      ? `${selectedVehicle.chassisNumber}`
                       : "Choose vehicle..."}
                     <ChevronDownIcon className="ml-2 h-4 w-4 text-muted-foreground" />
                   </Button>
@@ -73,17 +91,17 @@ const AssignOwnersToVehicle = ({
                       key={vehicle.id}
                       onSelect={() => setSelectedVehicleId(vehicle.id)}
                     >
-                      {`${vehicle.year} ${vehicle.make} ${vehicle.model} (${vehicle.licensePlate})`}
+                      {vehicle.chassisNumber}
                     </DropdownMenuItem>
                   ))}
                 </DropdownMenuContent>
               </DropdownMenu>
             </div>
 
-            {/* Owner Multi-Select Dropdown */}
+            {/* Owner Dropdown */}
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-2">
-                Owners <span className="text-red-500">*</span>
+                Owner <span className="text-red-500">*</span>
               </label>
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
@@ -91,36 +109,31 @@ const AssignOwnersToVehicle = ({
                     variant="outline"
                     className="w-full justify-between pl-2 pr-2"
                   >
-                    {selectedOwners.length > 0
-                      ? selectedOwners
-                          .map((o) => `${o.firstName} ${o.lastName}`)
-                          .join(", ")
-                      : "Select owners..."}
+                    {selectedOwner
+                      ? `${selectedOwner.firstName} ${selectedOwner.lastName}`
+                      : "Select owner..."}
                     <ChevronDownIcon className="ml-2 h-4 w-4 text-muted-foreground" />
                   </Button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent className="w-full max-h-60 overflow-y-auto">
-                  {owners.map((owner) => {
-                    const isSelected = selectedOwnerIds.includes(owner.id);
-                    return (
-                      <DropdownMenuItem
-                        key={owner.id}
-                        onSelect={() => toggleOwner(owner.id)}
-                        className={isSelected ? "bg-accent" : ""}
-                      >
-                        {owner.firstName} {owner.lastName}
-                      </DropdownMenuItem>
-                    );
-                  })}
+                  {owners.map((owner) => (
+                    <DropdownMenuItem
+                      key={owner.id}
+                      onSelect={() => setSelectedOwnerId(owner.id)}
+                    >
+                      {owner.firstName} {owner.lastName}
+                    </DropdownMenuItem>
+                  ))}
                 </DropdownMenuContent>
               </DropdownMenu>
             </div>
 
             {/* Assignment Status */}
             <AssignmentStatus
-              selectedAssignee={selectedOwners}
+              selectedAssignee={selectedOwner}
               selectedVehicle={selectedVehicle}
               assigneeLabel="Owner"
+              handleSave={handleSave}
             />
           </CardContent>
         </Card>
@@ -144,13 +157,11 @@ const AssignOwnersToVehicle = ({
 
             <hr className="border-t border-gray-200" />
 
-            {selectedOwners.length > 0 ? (
-              selectedOwners.map((owner) => (
-                <OwnerInfo key={owner.id} owner={owner} title="Owner" />
-              ))
+            {selectedOwner ? (
+              <OwnerInfo owner={selectedOwner} title="Owner" />
             ) : (
               <p className="text-center text-muted-foreground">
-                No owners selected
+                No owner selected
               </p>
             )}
           </CardContent>
@@ -160,4 +171,4 @@ const AssignOwnersToVehicle = ({
   );
 };
 
-export default AssignOwnersToVehicle;
+export default AssignOwnerToVehicle;

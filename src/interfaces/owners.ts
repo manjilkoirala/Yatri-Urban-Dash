@@ -1,4 +1,4 @@
-export type Owner = {
+export interface Owner {
   id: number;
   firstName: string;
   lastName: string;
@@ -6,4 +6,4 @@ export type Owner = {
   phoneNumber: string;
   bankName: string;
   createdAt: string;
-};
+}

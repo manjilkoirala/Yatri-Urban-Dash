@@ -5,13 +5,9 @@ function AssignmentStatus({
   selectedAssignee,
   selectedVehicle,
   assigneeLabel = "Assignee",
+  handleSave,
 }: AssignmentStatusProps) {
-  const isMultiple = Array.isArray(selectedAssignee);
-
-  const noAssigneeSelected =
-    !selectedAssignee ||
-    (isMultiple && selectedAssignee.length === 0) ||
-    !selectedVehicle;
+  const noAssigneeSelected = !selectedAssignee || !selectedVehicle;
 
   if (noAssigneeSelected) {
     return (
@@ -59,20 +55,23 @@ function AssignmentStatus({
       <div className="bg-white rounded-md p-4 mb-4 space-y-2">
         <p className="text-sm text-gray-600">
           <span className="font-medium">{assigneeLabel}:</span>{" "}
-          {isMultiple
-            ? selectedAssignee
-                .map((a) => `${a.firstName} ${a.lastName}`)
-                .join(", ")
-            : `${selectedAssignee.firstName} ${selectedAssignee.lastName}`}
+          {`${selectedAssignee.firstName} ${selectedAssignee.lastName}`}
         </p>
         <p className="text-sm text-gray-600">
-          <span className="font-medium">Vehicle:</span> {selectedVehicle.year}{" "}
-          {selectedVehicle.make} {selectedVehicle.model} (
-          {selectedVehicle.licensePlate})
+          <span className="font-medium">Vehicle:</span>{" "}
+          {selectedVehicle.chassisNumber}
         </p>
       </div>
 
-      <Button className="w-full" type="submit">
+      <Button
+        className="w-full"
+        type="button"
+        onClick={() => {
+          if (handleSave) {
+            handleSave(selectedAssignee.id, selectedVehicle.id);
+          }
+        }}
+      >
         Save
       </Button>
     </div>

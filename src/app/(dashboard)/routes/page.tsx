@@ -1,6 +1,7 @@
 "use client";
 import HeaderWrapper from "@/components/headerWrapper";
 import RoutesComponent from "@/components/routes";
+import { Spinner } from "@/components/spinLoader";
 import { getRoutes } from "@/lib/api/api";
 import { useEffect, useState } from "react";
 
@@ -12,7 +13,7 @@ const Routes = () => {
     const fetchRoutes = async () => {
       try {
         const response = await getRoutes();
-        setRoutes(response);
+        setRoutes(response?.data?.items);
         console.log("Fetched routes:", response);
       } catch (err) {
         setRoutes([]);
@@ -24,17 +25,20 @@ const Routes = () => {
 
     fetchRoutes();
   }, []);
+  if (loading) {
+    return (
+      <div className="flex justify-center items-center mt-4">
+        <Spinner size={"medium"} className="text-gray-500" />
+      </div>
+    );
+  }
   return (
     <HeaderWrapper
       title="Routes"
       buttonTitle="Add Route"
       link="/routes/add-route"
     >
-      {loading ? (
-        <div className="text-center text-gray-500">Loading routes...</div>
-      ) : (
-        <RoutesComponent routes={routes} />
-      )}
+      <RoutesComponent routes={routes} />
     </HeaderWrapper>
   );
 };

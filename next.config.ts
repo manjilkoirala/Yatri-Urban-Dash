@@ -1,11 +1,52 @@
 // next.config.js
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  // React and performance settings
+  reactStrictMode: true,
+  swcMinify: true,
+  poweredByHeader: false,
+
   async rewrites() {
     return [
       {
-        source: "/api/v1/:path*", // All requests to /api/v1/*...
-        destination: "http://localhost:3000/api/v1/:path*", // ...will be proxied here
+        source: process.env.NEXT_PUBLIC_SOURCE_URL,
+        destination: process.env.NEXT_PUBLIC_DESTINATION_URL, // ...will be proxied here
+      },
+    ];
+  },
+
+  // Security headers for all routes
+  async headers() {
+    return [
+      {
+        source: "/:path*",
+        headers: [
+          {
+            key: "Content-Security-Policy",
+            value:
+              "script-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://*.amazonaws.com; frame-ancestors 'none';",
+          },
+          {
+            key: "X-Frame-Options",
+            value: "DENY",
+          },
+          {
+            key: "X-Content-Type-Options",
+            value: "nosniff",
+          },
+          {
+            key: "Strict-Transport-Security",
+            value: "max-age=31536000; includeSubDomains; preload",
+          },
+          {
+            key: "X-XSS-Protection",
+            value: "1; mode=block",
+          },
+          {
+            key: "Referrer-Policy",
+            value: "strict-origin-when-cross-origin",
+          },
+        ],
       },
     ];
   },
