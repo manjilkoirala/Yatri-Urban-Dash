@@ -47,7 +47,7 @@ const AssignDriverToVehicle = ({ drivers, vehicles }: Props) => {
         }
       } catch (error: any) {
         toast.error(
-          error?.response?.data?.message || "Failed to assign vehicle."
+          error?.response?.data?.message || "Failed to assign vehicle.",
         );
         console.error("Failed to assign vehicle:", error);
       }
