@@ -50,7 +50,7 @@ export default function LoginPage() {
 
       // Store the token if it exists in the response
       if (response?.data?.accessToken) {
-        Cookies.set("token", response.accessToken, {
+        Cookies.set("token", response?.data?.accessToken, {
           expires: 7, // Set cookie to expire in 7 days
         });
       }
