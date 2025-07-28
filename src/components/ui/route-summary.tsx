@@ -22,9 +22,9 @@ export function RouteSummary({
       <CardContent>
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
           <SummaryCard title="Total Stops" value={totalStops} />
-          <SummaryCard title="Max Fare" value={`$${max}`} />
-          <SummaryCard title="Min Fare" value={`$${min}`} />
-          <SummaryCard title="Avg Fare" value={`$${avg.toFixed(0)}`} />
+          <SummaryCard title="Max Fare" value={`Rs.${max}`} />
+          <SummaryCard title="Min Fare" value={`Rs.${min}`} />
+          <SummaryCard title="Avg Fare" value={`Rs.${avg.toFixed(0)}`} />
         </div>
       </CardContent>
     </Card>

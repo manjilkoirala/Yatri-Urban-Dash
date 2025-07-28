@@ -113,21 +113,21 @@ export default function AddOwnerForm({
             {/* Account Number */}
             <div>
               <label
-                htmlFor="accountNumber"
+                htmlFor="bankAccountNumber"
                 className="block text-sm font-medium"
               >
                 Account Number<span className="text-red-500">*</span>
               </label>
               <input
-                {...register("accountNumber")}
-                id="accountNumber"
+                {...register("bankAccountNumber")}
+                id="bankAccountNumber"
                 type="text"
                 placeholder="Account number"
                 className="mt-1 block w-full border rounded px-3 py-2"
               />
-              {errors.accountNumber && (
+              {errors.bankAccountNumber && (
                 <p className="text-sm text-red-500">
-                  {errors.accountNumber.message}
+                  {errors.bankAccountNumber.message}
                 </p>
               )}
             </div>

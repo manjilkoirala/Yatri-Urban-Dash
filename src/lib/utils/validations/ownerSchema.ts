@@ -35,7 +35,7 @@ export const addOwnerSchema = z.object({
       message: "Bank name cannot be empty or only spaces",
     }),
 
-  accountNumber: z
+  bankAccountNumber: z
     .string()
     .trim()
     .min(1, "Account number is required")

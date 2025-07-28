@@ -18,7 +18,7 @@ export function FareMatrix({
   fares: number[][];
 }) {
   return (
-    <Card>
+    <Card className="mt-6">
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
           <DollarSign className="w-5 h-5" />
@@ -46,9 +46,9 @@ export function FareMatrix({
                   {row.map((fare, toIdx) => (
                     <td key={toIdx} className="text-center p-2">
                       {fare === 0 ? (
-                        <span className="text-muted-foreground">-</span>
+                        <Badge variant="outline">Rs.0</Badge>
                       ) : (
-                        <Badge variant="outline">${fare}</Badge>
+                        <Badge variant="outline">Rs.{fare}</Badge>
                       )}
                     </td>
                   ))}
