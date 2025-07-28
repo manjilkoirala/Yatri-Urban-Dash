@@ -1,3 +1,4 @@
+import { PolicyFormValues } from "@/interfaces/policies";
 import { AddDriverInput } from "../utils/validations/driverSchema";
 import { ForgotPasswordSchemaType } from "../utils/validations/forgotPasswordSchema";
 import { LoginSchemaType } from "../utils/validations/loginSchema";
@@ -197,6 +198,39 @@ export const getRouteById = async (routeId: string) => {
     return response.data;
   } catch (error) {
     console.error("Error fetching owners:", error);
+    throw error; // Re-throw the error for further handling
+  }
+};
+
+// /access-rules/resources/actions
+export const getResourcesActions = async () => {
+  try {
+    const response = await apiClient.get(`/access-rules/resources/actions`);
+    return response.data;
+  } catch (error) {
+    console.error("Error fetching owners:", error);
+    throw error; // Re-throw the error for further handling
+  }
+};
+
+// create new policy /access-policy
+export const createPolicy = async (data: PolicyFormValues) => {
+  try {
+    const response = await apiClient.post("/access-policy", data);
+    return response.data;
+  } catch (error) {
+    console.error("Error creating driver:", error);
+    throw error; // Re-throw the error for further handling
+  }
+};
+
+// attach permissions to policy  /access-rules/1234
+export const attachPolicyRules = async (data: any) => {
+  try {
+    const response = await apiClient.post(`/access-rules`, data);
+    return response.data;
+  } catch (error) {
+    console.error("Error creating driver:", error);
     throw error; // Re-throw the error for further handling
   }
 };
