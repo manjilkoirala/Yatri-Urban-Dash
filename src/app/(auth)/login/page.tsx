@@ -10,6 +10,10 @@ import { login } from "@/lib/api/api";
 import { toast } from "sonner";
 import { useRouter } from "next/navigation";
 import Cookies from "js-cookie";
+import { useDispatch } from "react-redux";
+import { AllowDenyPolicy } from "@/interfaces/policies";
+import { Action } from "@/lib/utils/enums/actionEnum";
+import { setAccessRules } from "@/lib/slices/permissionSlice";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -21,19 +25,39 @@ export default function LoginPage() {
     resolver: zodResolver(loginSchema),
   });
 
+  // fetch all rules, resources and store in redux
+  const dispatch = useDispatch();
+
+  const sampleRules: AllowDenyPolicy = {
+    allow: {
+      "*": {
+        actions: [Action.all],
+        effect: "allow",
+      },
+    },
+    deny: {
+      vehicle: {
+        actions: [Action.update],
+        effect: "deny",
+      },
+    },
+  };
+
   const handleLogin = async (data: LoginSchemaType) => {
     try {
       const response = await login(data);
-      console.log("Login response:", response);
+      console.log("Login response:", response.data.accessToken);
 
       // Store the token if it exists in the response
-      if (response.accessToken) {
+      if (response?.data?.accessToken) {
         Cookies.set("token", response.accessToken, {
           expires: 7, // Set cookie to expire in 7 days
         });
       }
 
       toast.success("Login successful!");
+
+      dispatch(setAccessRules(sampleRules));
 
       // Redirect to dashboard or home page
       router.push("/vehicles");

@@ -1,3 +1,4 @@
+import { PolicyFormValues } from "@/interfaces/policies";
 import { AddDriverInput } from "../utils/validations/driverSchema";
 import { ForgotPasswordSchemaType } from "../utils/validations/forgotPasswordSchema";
 import { LoginSchemaType } from "../utils/validations/loginSchema";
@@ -38,12 +39,12 @@ export const createVehicle = async (data: AddVehicleInput) => {
 };
 
 export const requestResetPasswordOtp = async (
-  data: ForgotPasswordSchemaType,
+  data: ForgotPasswordSchemaType
 ) => {
   try {
     const response = await apiClient.post(
       "/auth/request-reset-password-otp",
-      data,
+      data
     );
     return response.data;
   } catch (error) {
@@ -56,7 +57,7 @@ export const verifyPasswordResetOtp = async (data: OtpVerifySchemaType) => {
   try {
     const response = await apiClient.post(
       "/auth/verify-password-reset-otp",
-      data,
+      data
     );
     return response.data;
   } catch (error) {
@@ -86,7 +87,7 @@ export const login = async (data: LoginSchemaType) => {
 };
 
 export const getOwners = async (
-  params: Record<string, string | number | undefined> = {},
+  params: Record<string, string | number | undefined> = {}
 ) => {
   try {
     const response = await apiClient.get("/owner", params);
@@ -98,7 +99,7 @@ export const getOwners = async (
 };
 
 export const getDrivers = async (
-  params: Record<string, string | number | undefined> = {},
+  params: Record<string, string | number | undefined> = {}
 ) => {
   try {
     const response = await apiClient.get("/driver", params);
@@ -197,6 +198,39 @@ export const getRouteById = async (routeId: string) => {
     return response.data;
   } catch (error) {
     console.error("Error fetching owners:", error);
+    throw error; // Re-throw the error for further handling
+  }
+};
+
+// /access-rules/resources/actions
+export const getResourcesActions = async () => {
+  try {
+    const response = await apiClient.get(`/access-rules/resources/actions`);
+    return response.data;
+  } catch (error) {
+    console.error("Error fetching owners:", error);
+    throw error; // Re-throw the error for further handling
+  }
+};
+
+// create new policy /access-policy
+export const createPolicy = async (data: PolicyFormValues) => {
+  try {
+    const response = await apiClient.post("/access-policy", data);
+    return response.data;
+  } catch (error) {
+    console.error("Error creating driver:", error);
+    throw error; // Re-throw the error for further handling
+  }
+};
+
+// attach permissions to policy  /access-rules/1234
+export const attachPolicyRules = async (data: any) => {
+  try {
+    const response = await apiClient.post(`/access-rules`, data);
+    return response.data;
+  } catch (error) {
+    console.error("Error creating driver:", error);
     throw error; // Re-throw the error for further handling
   }
 };
