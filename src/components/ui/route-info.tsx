@@ -55,7 +55,7 @@ function RouteInfo({ route, title }: { route: Route; title?: string }) {
                 );
               }
               return null;
-            })
+            }),
           )}
         </ul>
       </div>
