@@ -39,12 +39,12 @@ export const createVehicle = async (data: AddVehicleInput) => {
 };
 
 export const requestResetPasswordOtp = async (
-  data: ForgotPasswordSchemaType
+  data: ForgotPasswordSchemaType,
 ) => {
   try {
     const response = await apiClient.post(
       "/auth/request-reset-password-otp",
-      data
+      data,
     );
     return response.data;
   } catch (error) {
@@ -57,7 +57,7 @@ export const verifyPasswordResetOtp = async (data: OtpVerifySchemaType) => {
   try {
     const response = await apiClient.post(
       "/auth/verify-password-reset-otp",
-      data
+      data,
     );
     return response.data;
   } catch (error) {
@@ -87,7 +87,7 @@ export const login = async (data: LoginSchemaType) => {
 };
 
 export const getOwners = async (
-  params: Record<string, string | number | undefined> = {}
+  params: Record<string, string | number | undefined> = {},
 ) => {
   try {
     const response = await apiClient.get("/owner", params);
@@ -99,7 +99,7 @@ export const getOwners = async (
 };
 
 export const getDrivers = async (
-  params: Record<string, string | number | undefined> = {}
+  params: Record<string, string | number | undefined> = {},
 ) => {
   try {
     const response = await apiClient.get("/driver", params);

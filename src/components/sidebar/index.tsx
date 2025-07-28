@@ -121,7 +121,7 @@ export function AppSidebar() {
     if (route.url && pathname.startsWith(route.url)) return true;
     if (route.children) {
       return route.children.some((child: any) =>
-        pathname.startsWith(child.url)
+        pathname.startsWith(child.url),
       );
     }
     return false;
@@ -233,7 +233,7 @@ export function AppSidebar() {
                   </div>
                 ))
             : routesToShow.map((route, index) =>
-                renderSidebarItem(route, index)
+                renderSidebarItem(route, index),
               )}
         </SidebarGroup>
       </SidebarContent>
