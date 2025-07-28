@@ -2,6 +2,7 @@ import { Route } from "@/interfaces/routes";
 import { MapPin } from "lucide-react";
 
 function RouteInfo({ route, title }: { route: Route; title?: string }) {
+  console.log("RouteInfo component rendered with route:", route);
   return (
     <div className="bg-white rounded-lg shadow-md p-6 mb-6">
       <h3 className="text-lg font-semibold text-gray-800 mb-4 flex items-center gap-x-2">
@@ -38,26 +39,25 @@ function RouteInfo({ route, title }: { route: Route; title?: string }) {
       </div>
 
       {/* Fare Matrix */}
+      {/* Fare List */}
       <div>
-        <p className="text-sm font-medium text-gray-500 mb-2">Fare Matrix</p>
-        <div className="overflow-x-auto">
-          <table className="text-sm border border-gray-300">
-            <tbody>
-              {route.fares?.map((row, rowIndex) => (
-                <tr key={rowIndex}>
-                  {row.map((fare, colIndex) => (
-                    <td
-                      key={colIndex}
-                      className="border border-gray-300 px-3 py-1 text-center"
-                    >
-                      Rs. {fare}
-                    </td>
-                  ))}
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+        <p className="text-sm font-medium text-gray-500 mb-2">
+          Fares Between Stops
+        </p>
+        <ul className="list-disc ml-5 space-y-1 text-gray-800 text-sm">
+          {route.stops?.map((fromStop, i) =>
+            route.stops?.map((toStop, j) => {
+              if (i < j && route.fares?.[i]?.[j] !== undefined) {
+                return (
+                  <li key={`${i}-${j}`}>
+                    {fromStop.name} to {toStop.name} = Rs. {route.fares[i][j]}
+                  </li>
+                );
+              }
+              return null;
+            })
+          )}
+        </ul>
       </div>
     </div>
   );
