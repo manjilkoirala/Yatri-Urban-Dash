@@ -200,3 +200,16 @@ export const getRouteById = async (routeId: string) => {
     throw error; // Re-throw the error for further handling
   }
 };
+
+export const assignRoutes = async (data: {
+  vehicleId: number;
+  routeId: number;
+}) => {
+  try {
+    const response = await apiClient.patch("/vehicle/assign-route", data);
+    return response.data;
+  } catch (error) {
+    console.error("Error assigning route:", error);
+    throw error; // Re-throw the error for further handling
+  }
+};

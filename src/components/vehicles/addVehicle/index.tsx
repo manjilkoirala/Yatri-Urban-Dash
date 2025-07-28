@@ -18,14 +18,14 @@ export default function AddVehicleForm({
               Chassis Number<span className="text-red-500">*</span>
             </label>
             <input
-              {...register("chassis_number")}
+              {...register("chassisNumber")}
               type="text"
               placeholder="Chassis Number"
               className="mt-1 w-full border rounded px-3 py-2"
             />
-            {errors.chassis_number && (
+            {errors.chassisNumber && (
               <p className="text-sm text-red-500">
-                {errors.chassis_number.message}
+                {errors.chassisNumber.message}
               </p>
             )}
           </div>
@@ -36,14 +36,14 @@ export default function AddVehicleForm({
               Registration Number<span className="text-red-500">*</span>
             </label>
             <input
-              {...register("registration_number")}
+              {...register("registrationNumber")}
               type="text"
               placeholder="Registration Number"
               className="mt-1 w-full border rounded px-3 py-2"
             />
-            {errors.registration_number && (
+            {errors.registrationNumber && (
               <p className="text-sm text-red-500">
-                {errors.registration_number.message}
+                {errors.registrationNumber.message}
               </p>
             )}
           </div>

@@ -1,4 +1,5 @@
 "use client";
+
 import {
   Collapsible,
   CollapsibleContent,
@@ -17,10 +18,20 @@ import {
   SidebarTrigger,
   useSidebar,
 } from "@/components/ui/sidebar";
-// import { decryptData } from '@/lib/utils/encryption';
 
-// import Cookies from "js-cookie";
-import { ChevronDown } from "lucide-react";
+import {
+  Car,
+  UserSquare,
+  Map,
+  Users,
+  Layers3,
+  UserPlus,
+  MapPin,
+  CarFront,
+  Settings as SettingsIcon,
+  ChevronDown,
+} from "lucide-react";
+
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -29,39 +40,58 @@ const adminRoutes = [
   {
     title: "Vehicles",
     url: "/vehicles",
+    icon: <Car size={18} />,
   },
-  // {
-  //   title: "Test",
-  //   hasChildren: true,
-  //   children: [
-  //     {
-  //       title: "Test 1",
-  //       url: "/hello1",
-  //     },
-  //     {
-  //       title: "Test 2",
-  //       url: "/helo",
-  //     },
-  //   ],
-  // },
   {
     title: "Owners",
     url: "/owners",
+    icon: <UserSquare size={18} />,
   },
   {
     title: "Routes",
     url: "/routes",
+    icon: <Map size={18} />,
   },
   {
     title: "Drivers",
     url: "/drivers",
+    icon: <Users size={18} />,
+  },
+  {
+    type: "divider",
+  },
+  {
+    title: "Assign",
+    hasChildren: true,
+    icon: <Layers3 size={18} />,
+    children: [
+      {
+        title: "Assign Drivers",
+        url: "/assign-drivers",
+        icon: <UserPlus size={16} />,
+      },
+      {
+        title: "Assign Routes",
+        url: "/assign-routes",
+        icon: <MapPin size={16} />,
+      },
+      {
+        title: "Assign Vehicles",
+        url: "/assign-vehicles",
+        icon: <CarFront size={16} />,
+      },
+    ],
   },
 ];
 
 const commonRoutes = [
   {
+    type: "divider",
+  },
+  {
     title: "Settings",
     url: "/settings",
+    icon: <SettingsIcon size={18} />,
   },
 ];
 
@@ -69,27 +99,17 @@ export function AppSidebar() {
   const { open, isMobile } = useSidebar();
   const pathname = usePathname();
   const [loading, setLoading] = useState(true);
-  const [routesToShow, setRoutesToShow] = useState<any>([]);
+  const [routesToShow, setRoutesToShow] = useState<any[]>([]);
 
   useEffect(() => {
-    // Get the role from cookies
-    // const encryptedRole = Cookies.get("role");
-    // if (!encryptedRole) {
-    //   console.error("No role found in cookies");
-    //   return;
-    // }
-
-    // const role = decryptData(encryptedRole);
     const role = "ADMIN";
 
     if (!role) {
-      // If no role is found, redirect to login or show an error
-      console.error("No role found in cookies");
+      console.error("No role found");
       return;
     }
 
-    // Determine which routes to show based on role
-    let routes: any = [...commonRoutes];
+    let routes: any[] = [...commonRoutes];
     if (role === "ADMIN") {
       routes = [...adminRoutes, ...commonRoutes];
     }
@@ -97,7 +117,6 @@ export function AppSidebar() {
     setLoading(false);
   }, []);
 
-  // Helper function to check if a route or any of its children is active
   const isRouteActive = (route: any) => {
     if (route.url && pathname.startsWith(route.url)) return true;
     if (route.children) {
@@ -108,12 +127,15 @@ export function AppSidebar() {
     return false;
   };
 
-  // Render a sidebar item based on whether it has children or not
   const renderSidebarItem = (route: any, index: number) => {
-    // For routes with children (nested items)
+    // Divider
+    if (route.type === "divider") {
+      return <hr key={`divider-${index}`} className="my-2 border-gray-200" />;
+    }
+
+    // Nested menu
     if (route.hasChildren && route.children) {
       const isActive = isRouteActive(route);
-
       return (
         <SidebarMenu key={index}>
           <Collapsible
@@ -121,17 +143,17 @@ export function AppSidebar() {
             className="group/collapsible w-full"
           >
             <SidebarMenuItem>
-              <div
-                className="flex items-center w-full gap-2 h-full"
-                key={index}
-              >
+              <div className="flex items-center w-full gap-2 h-full">
                 <CollapsibleTrigger asChild>
                   <div
-                    className={`flex cursor-pointer justify-between items-center p-3 ml-2 my-1 rounded-md w-full ${
+                    className={`flex justify-between items-center p-3 ml-2 my-1 rounded-md w-full cursor-pointer ${
                       isActive ? "bg-teal-500 text-white" : "hover:bg-teal-50"
                     }`}
                   >
-                    {route.title}
+                    <span className="flex items-center gap-2">
+                      {route.icon}
+                      {route.title}
+                    </span>
                     <ChevronDown
                       size={16}
                       className="group-data-[state=open]/collapsible:rotate-180 transition duration-200"
@@ -145,12 +167,13 @@ export function AppSidebar() {
                     <SidebarMenuSubItem key={childIndex}>
                       <Link
                         href={child.url}
-                        className={`flex items-center p-2 ml-6 my-1 rounded-md w-full ${
+                        className={`flex items-center gap-2 p-2 ml-6 my-1 rounded-md w-full ${
                           pathname.startsWith(child.url)
                             ? "bg-teal-500 text-white"
                             : "hover:bg-teal-50"
                         }`}
                       >
+                        {child.icon}
                         {child.title}
                       </Link>
                     </SidebarMenuSubItem>
@@ -163,7 +186,7 @@ export function AppSidebar() {
       );
     }
 
-    // For regular routes without children
+    // Regular route
     return (
       <div className="flex items-center w-full gap-2 h-full" key={index}>
         <div
@@ -173,12 +196,13 @@ export function AppSidebar() {
         />
         <Link
           href={route.url}
-          className={`flex items-center p-3 ml-2 my-1 rounded-md w-full h-full ${
+          className={`flex items-center gap-2 p-3 ml-2 my-1 rounded-md w-full h-full ${
             pathname.startsWith(route.url)
               ? "bg-teal-500 text-white"
               : "hover:bg-teal-50"
           }`}
         >
+          {route.icon}
           {route.title}
         </Link>
       </div>
@@ -192,15 +216,13 @@ export function AppSidebar() {
           <h2 className="text-torquoise flex w-full justify-center font-bold text-logo">
             Yatri Urban Dash
           </h2>
-
           {open && !isMobile && <SidebarTrigger className="ml-auto" />}
         </div>
       </SidebarHeader>
       <SidebarContent>
         <SidebarGroup>
           {loading
-            ? // Show loading skeletons while role is being fetched
-              Array(5)
+            ? Array(5)
                 .fill(0)
                 .map((_, index) => (
                   <div
@@ -210,8 +232,7 @@ export function AppSidebar() {
                     <div className="w-full h-10 bg-gray-200 animate-pulse rounded-md"></div>
                   </div>
                 ))
-            : // Show actual routes once loaded
-              routesToShow.map((route: unknown, index: number) =>
+            : routesToShow.map((route, index) =>
                 renderSidebarItem(route, index),
               )}
         </SidebarGroup>

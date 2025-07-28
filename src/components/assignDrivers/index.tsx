@@ -15,6 +15,8 @@ import { Vehicle } from "@/interfaces/vehicles";
 import { AssignmentStatus } from "@/components/ui/assignment-status";
 import { OwnerInfo } from "@/components/ui/owner-info";
 import { VehicleInfo } from "@/components/ui/vehicle-info";
+import { assignDrivers } from "@/lib/api/api";
+import { toast } from "sonner";
 
 type Props = {
   drivers: Owner[];
@@ -22,12 +24,35 @@ type Props = {
 };
 
 const AssignDriverToVehicle = ({ drivers, vehicles }: Props) => {
-  const [selectedDriverId, setSelectedDriverId] = useState<number | null>(null);
+  const [selectedDriverId, setSelectedDriverId] = useState<number>(0);
   const [selectedVehicleId, setSelectedVehicleId] = useState<number>(0);
 
   const selectedDriver = drivers.find((d) => d.id === selectedDriverId) || null;
   const selectedVehicle =
     vehicles.find((v) => v.id === selectedVehicleId) || null;
+
+  const handleAssignDriver = async () => {
+    if (selectedDriver && selectedVehicle) {
+      try {
+        const response = await assignDrivers({
+          vehicleId: selectedVehicle.id,
+          driverId: selectedDriver.id,
+        });
+        if (response.status === "success") {
+          toast.success("Vehicle assigned successfully!");
+          setSelectedVehicleId(0);
+          setSelectedDriverId(0);
+        } else {
+          toast.error("Failed to assign vehicle.", response.message);
+        }
+      } catch (error: any) {
+        toast.error(
+          error?.response?.data?.message || "Failed to assign vehicle.",
+        );
+        console.error("Failed to assign vehicle:", error);
+      }
+    }
+  };
 
   return (
     <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
@@ -104,6 +129,7 @@ const AssignDriverToVehicle = ({ drivers, vehicles }: Props) => {
               selectedAssignee={selectedDriver}
               selectedVehicle={selectedVehicle}
               assigneeLabel="Driver"
+              handleSave={handleAssignDriver}
             />
           </CardContent>
         </Card>

@@ -1,3 +1,4 @@
+import { Route } from "@/interfaces/routes";
 import { Button } from "./button";
 import { AssignmentStatusProps } from "@/interfaces/assignmentStatus";
 
@@ -8,6 +9,13 @@ function AssignmentStatus({
   handleSave,
 }: AssignmentStatusProps) {
   const noAssigneeSelected = !selectedAssignee || !selectedVehicle;
+
+  const isRoute = (assignee: typeof selectedAssignee): assignee is Route => {
+    return (
+      (assignee as any)?.name !== undefined &&
+      (assignee as any)?.firstName === undefined
+    );
+  };
 
   if (noAssigneeSelected) {
     return (
@@ -55,7 +63,9 @@ function AssignmentStatus({
       <div className="bg-white rounded-md p-4 mb-4 space-y-2">
         <p className="text-sm text-gray-600">
           <span className="font-medium">{assigneeLabel}:</span>{" "}
-          {`${selectedAssignee.firstName} ${selectedAssignee.lastName}`}
+          {isRoute(selectedAssignee)
+            ? selectedAssignee.name
+            : `${selectedAssignee.firstName} ${selectedAssignee.lastName}`}
         </p>
         <p className="text-sm text-gray-600">
           <span className="font-medium">Vehicle:</span>{" "}
@@ -77,5 +87,4 @@ function AssignmentStatus({
     </div>
   );
 }
-
 export { AssignmentStatus };

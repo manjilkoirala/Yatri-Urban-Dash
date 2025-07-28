@@ -3,7 +3,6 @@
 const nextConfig = {
   // React and performance settings
   reactStrictMode: true,
-  swcMinify: true,
   poweredByHeader: false,
 
   async rewrites() {
