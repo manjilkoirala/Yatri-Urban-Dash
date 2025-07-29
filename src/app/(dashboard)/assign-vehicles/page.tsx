@@ -20,7 +20,7 @@ const AssignVehiclesPage = () => {
   const canAssignVehicles = hasAccess(
     accessRules,
     Resource.vehicle,
-    Action.assign
+    Action.assign,
   );
 
   useEffect(() => {

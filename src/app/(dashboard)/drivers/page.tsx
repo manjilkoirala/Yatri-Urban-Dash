@@ -19,7 +19,7 @@ const Drivers = () => {
   const canCreateDrivers = hasAccess(
     accessRules,
     Resource.driver,
-    Action.create
+    Action.create,
   );
 
   useEffect(() => {

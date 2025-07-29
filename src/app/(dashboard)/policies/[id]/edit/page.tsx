@@ -13,7 +13,7 @@ const EditPolicy = () => {
   const canEditPolicy = hasAccess(
     accessRules,
     Resource.accessManagement,
-    Action.update
+    Action.update,
   );
 
   if (!canEditPolicy) {

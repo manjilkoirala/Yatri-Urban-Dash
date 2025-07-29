@@ -44,7 +44,7 @@ const AddVehicle = () => {
   const canCreateVehicles = hasAccess(
     accessRules,
     Resource.vehicle,
-    Action.create
+    Action.create,
   );
   if (!canCreateVehicles) {
     return notFound();

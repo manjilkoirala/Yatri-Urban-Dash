@@ -20,7 +20,7 @@ const AssignDriversPage = () => {
   const canAssignDrivers = hasAccess(
     accessRules,
     Resource.driver,
-    Action.assign
+    Action.assign,
   );
 
   useEffect(() => {

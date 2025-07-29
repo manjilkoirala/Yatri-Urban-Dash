@@ -19,7 +19,7 @@ const Routes = () => {
   const canCreateRoutes = hasAccess(
     accessRules,
     Resource.routes,
-    Action.create
+    Action.create,
   );
 
   useEffect(() => {

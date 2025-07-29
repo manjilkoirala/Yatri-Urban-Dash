@@ -44,7 +44,7 @@ const AddDriver = () => {
   const canCreateDrivers = hasAccess(
     accessRules,
     Resource.driver,
-    Action.create
+    Action.create,
   );
 
   if (!canCreateDrivers) {

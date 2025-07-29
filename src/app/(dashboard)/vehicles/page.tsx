@@ -16,7 +16,7 @@ const Vehicles = () => {
   const canCreateVehicles = hasAccess(
     accessRules,
     Resource.vehicle,
-    Action.create
+    Action.create,
   );
   const [vehicles, setVehicles] = useState([]);
   const [loading, setLoading] = useState<boolean>(true);

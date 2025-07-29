@@ -20,7 +20,7 @@ const AssignVehiclesPage = () => {
   const canAssignRoutes = hasAccess(
     accessRules,
     Resource.routes,
-    Action.assign
+    Action.assign,
   );
 
   useEffect(() => {

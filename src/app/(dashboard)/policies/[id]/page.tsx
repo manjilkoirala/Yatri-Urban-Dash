@@ -12,7 +12,7 @@ const PolicyDetails = () => {
   const canViewPolicies = hasAccess(
     accessRules,
     Resource.accessManagement,
-    Action.read
+    Action.read,
   );
 
   if (!canViewPolicies) {

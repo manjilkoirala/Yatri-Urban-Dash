@@ -58,7 +58,7 @@ const AddRoute = () => {
   const canCreateRoutes = hasAccess(
     accessRules,
     Resource.routes,
-    Action.create
+    Action.create,
   );
 
   if (!canCreateRoutes) {

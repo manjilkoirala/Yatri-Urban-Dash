@@ -13,7 +13,7 @@ const PolicyManagement = () => {
   const canCreatePolicies = hasAccess(
     accessRules,
     Resource.accessManagement,
-    Action.create
+    Action.create,
   );
 
   if (!canCreatePolicies) {
