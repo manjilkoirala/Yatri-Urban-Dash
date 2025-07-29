@@ -4,7 +4,7 @@ import { Action } from "./enums/actionEnum";
 export const matchesResourceActionEffect = (
   rules: AllowDenyPolicy,
   resource: string,
-  actions: Action
+  actions: Action,
 ): boolean => {
   const denyActions = {
     ...(rules?.deny?.["*"]?.actions ?? {}),

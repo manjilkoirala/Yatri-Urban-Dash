@@ -5,6 +5,6 @@ import { useSelector } from "react-redux";
 export const useAccess = () => {
   const rules = useSelector(selectAccessRules);
 
-  return (resource: string, actions: Action[]) =>
+  return (resource: string, actions: Action) =>
     hasAccess(rules, resource, actions);
 };
