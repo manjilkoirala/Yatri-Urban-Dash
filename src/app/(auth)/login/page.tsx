@@ -14,6 +14,7 @@ import { useDispatch } from "react-redux";
 import { AllowDenyPolicy } from "@/interfaces/policies";
 import { Action } from "@/lib/utils/enums/actionEnum";
 import { setAccessRules } from "@/lib/slices/permissionSlice";
+import { PolicyEffect } from "@/lib/utils/enums/policyEffect";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -31,14 +32,24 @@ export default function LoginPage() {
   const sampleRules: AllowDenyPolicy = {
     allow: {
       "*": {
-        actions: [Action.all],
-        effect: "allow",
+        actions: {
+          [Action.all]: {},
+        },
+        effect: PolicyEffect.Allow,
+      },
+      routes: {
+        actions: {
+          [Action.read]: {},
+          [Action.create]: {},
+        },
       },
     },
     deny: {
       vehicle: {
-        actions: [Action.update],
-        effect: "deny",
+        actions: {
+          [Action.update]: {},
+        },
+        effect: PolicyEffect.Deny,
       },
     },
   };
