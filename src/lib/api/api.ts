@@ -39,12 +39,12 @@ export const createVehicle = async (data: AddVehicleInput) => {
 };
 
 export const requestResetPasswordOtp = async (
-  data: ForgotPasswordSchemaType,
+  data: ForgotPasswordSchemaType
 ) => {
   try {
     const response = await apiClient.post(
       "/auth/request-reset-password-otp",
-      data,
+      data
     );
     return response.data;
   } catch (error) {
@@ -57,7 +57,7 @@ export const verifyPasswordResetOtp = async (data: OtpVerifySchemaType) => {
   try {
     const response = await apiClient.post(
       "/auth/verify-password-reset-otp",
-      data,
+      data
     );
     return response.data;
   } catch (error) {
@@ -87,7 +87,7 @@ export const login = async (data: LoginSchemaType) => {
 };
 
 export const getOwners = async (
-  params: Record<string, string | number | undefined> = {},
+  params: Record<string, string | number | undefined> = {}
 ) => {
   try {
     const response = await apiClient.get("/owner", params);
@@ -99,7 +99,7 @@ export const getOwners = async (
 };
 
 export const getDrivers = async (
-  params: Record<string, string | number | undefined> = {},
+  params: Record<string, string | number | undefined> = {}
 ) => {
   try {
     const response = await apiClient.get("/driver", params);
@@ -110,9 +110,12 @@ export const getDrivers = async (
   }
 };
 
-export const getVehicles = async () => {
+export const getVehicles = async (
+  params: Record<string, string | number | undefined> = {}
+) => {
+  console.log("Fetching vehicles with params:", params);
   try {
-    const response = await apiClient.get("/vehicle");
+    const response = await apiClient.get("/vehicle", params);
 
     return response.data;
   } catch (error) {
@@ -131,9 +134,11 @@ export const createRoute = async (data: AddRouteInput) => {
   }
 };
 
-export const getRoutes = async () => {
+export const getRoutes = async (
+  params: Record<string, string | number | undefined> = {}
+) => {
   try {
-    const response = await apiClient.get("/route");
+    const response = await apiClient.get("/route", params);
     return response.data;
   } catch (error) {
     console.error("Error fetching routes:", error);
@@ -244,6 +249,17 @@ export const assignRoutes = async (data: {
     return response.data;
   } catch (error) {
     console.error("Error assigning route:", error);
+    throw error; // Re-throw the error for further handling
+  }
+};
+
+//get vehicle by id
+export const getVehicleById = async (vehicleId: string) => {
+  try {
+    const response = await apiClient.get(`/vehicle/${vehicleId}`);
+    return response.data;
+  } catch (error) {
+    console.error("Error fetching vehicle:", error);
     throw error; // Re-throw the error for further handling
   }
 };

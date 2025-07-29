@@ -1,30 +1,33 @@
 "use client";
 import HeaderWrapper from "@/components/headerWrapper";
 import DriversComponent from "@/components/drivers";
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { getDrivers } from "@/lib/api/api";
 import { Spinner } from "@/components/spinLoader";
+import { usePagination } from "@/hooks/custom-pagination";
 
 const Drivers = () => {
-  const [driver, setDriver] = useState([]);
-  const [loading, setLoading] = useState<boolean>(true);
+  const {
+    items: driver,
+    pageIndex,
+    pageSize,
+    totalItems,
+    isLoading,
+    pageCount,
+    fetchData,
+    handlePageChange,
+    handlePageSizeChange,
+  } = usePagination();
 
   useEffect(() => {
-    const fetchOwners = async () => {
-      try {
-        const response = await getDrivers();
-        setDriver(response?.data?.items);
-      } catch (error) {
-        console.error("Failed to fetch owners:", error);
-      } finally {
-        setLoading(false);
-      }
+    const fetchVehicles = async () => {
+      await fetchData(getDrivers);
     };
 
-    fetchOwners();
-  }, []);
+    fetchVehicles();
+  }, [fetchData]);
 
-  if (loading) {
+  if (isLoading) {
     return (
       <div className="flex justify-center items-center mt-4">
         <Spinner size={"medium"} className="text-gray-500" />
@@ -38,7 +41,15 @@ const Drivers = () => {
       buttonTitle="Add Driver"
       link="/drivers/add-driver"
     >
-      <DriversComponent driver={driver} />
+      <DriversComponent
+        driver={driver}
+        pageIndex={pageIndex}
+        pageSize={pageSize}
+        onPageChange={handlePageChange}
+        onPageSizeChange={handlePageSizeChange}
+        totalItems={totalItems}
+        pageCount={pageCount}
+      />
     </HeaderWrapper>
   );
 };

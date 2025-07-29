@@ -2,30 +2,32 @@
 import HeaderWrapper from "@/components/headerWrapper";
 import RoutesComponent from "@/components/routes";
 import { Spinner } from "@/components/spinLoader";
+import { usePagination } from "@/hooks/custom-pagination";
 import { getRoutes } from "@/lib/api/api";
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 
 const Routes = () => {
-  const [routes, setRoutes] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const {
+    items: routes,
+    pageIndex,
+    pageSize,
+    totalItems,
+    isLoading,
+    pageCount,
+    fetchData,
+    handlePageChange,
+    handlePageSizeChange,
+  } = usePagination();
 
   useEffect(() => {
     const fetchRoutes = async () => {
-      try {
-        const response = await getRoutes();
-        setRoutes(response?.data?.items);
-        console.log("Fetched routes:", response);
-      } catch (err) {
-        setRoutes([]);
-        console.error(err);
-      } finally {
-        setLoading(false);
-      }
+      await fetchData(getRoutes);
     };
 
     fetchRoutes();
-  }, []);
-  if (loading) {
+  }, [fetchData]);
+
+  if (isLoading) {
     return (
       <div className="flex justify-center items-center mt-4">
         <Spinner size={"medium"} className="text-gray-500" />
@@ -38,7 +40,15 @@ const Routes = () => {
       buttonTitle="Add Route"
       link="/routes/add-route"
     >
-      <RoutesComponent routes={routes} />
+      <RoutesComponent
+        routes={routes}
+        pageIndex={pageIndex}
+        pageSize={pageSize}
+        onPageChange={handlePageChange}
+        onPageSizeChange={handlePageSizeChange}
+        totalItems={totalItems}
+        pageCount={pageCount}
+      />
     </HeaderWrapper>
   );
 };

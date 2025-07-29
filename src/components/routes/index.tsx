@@ -2,7 +2,15 @@ import React from "react";
 import { DataTable } from "../dataTable";
 import { routeColumns } from "./table/routeColumn";
 
-const RoutesComponent = ({ routes }: any) => {
+const RoutesComponent = ({
+  routes,
+  pageIndex,
+  pageSize,
+  onPageChange,
+  onPageSizeChange,
+  totalItems,
+  pageCount,
+}: any) => {
   const routeData = routes.map((route: any) => {
     const stopNames = route.stops.map((s: any) => s.name).join(", ");
     const flatFares = route.fares.flat().filter((f: any) => f > 0);
@@ -18,7 +26,18 @@ const RoutesComponent = ({ routes }: any) => {
     };
   });
 
-  return <DataTable columns={routeColumns} data={routeData} />;
+  return (
+    <DataTable
+      columns={routeColumns}
+      data={routeData}
+      pageIndex={pageIndex}
+      pageSize={pageSize}
+      onPageChange={onPageChange}
+      onPageSizeChange={onPageSizeChange}
+      totalItems={totalItems}
+      pageCount={pageCount}
+    />
+  );
 };
 
 export default RoutesComponent;
