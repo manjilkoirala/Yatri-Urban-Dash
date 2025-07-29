@@ -5,39 +5,49 @@ import HeaderWrapper from "@/components/headerWrapper";
 import { Owner } from "@/interfaces/owners";
 import { Vehicle } from "@/interfaces/vehicles";
 import { getDrivers, getVehicles } from "@/lib/api/api";
+import { Action } from "@/lib/utils/enums/actionEnum";
+import { Resource } from "@/lib/utils/enums/resourceEnum";
+import { hasAccess, selectAccessRules } from "@/lib/utils/permissions/selector";
+import { notFound } from "next/navigation";
 import { useEffect, useState } from "react";
+import { useSelector } from "react-redux";
 
 const AssignDriversPage = () => {
   const [vehicles, setVehicles] = useState<Vehicle[]>([]);
   const [drivers, setDrivers] = useState<Owner[]>([]);
 
+  const accessRules = useSelector(selectAccessRules);
+  const canAssignDrivers = hasAccess(
+    accessRules,
+    Resource.driver,
+    Action.assign
+  );
+
   useEffect(() => {
-    const fetchDrivers = async () => {
-      try {
-        const driverRes = await getDrivers();
-        setDrivers(driverRes?.data?.items ?? []);
-      } catch (error) {
-        setDrivers([]);
-        console.error("Failed to fetch drivers:", error);
+    const fetchData = async () => {
+      if (canAssignDrivers) {
+        try {
+          const [driverRes, vehicleRes] = await Promise.all([
+            getDrivers(),
+            getVehicles(),
+          ]);
+
+          setDrivers(driverRes?.data?.items ?? []);
+          setVehicles(vehicleRes?.data?.items ?? []);
+        } catch (error) {
+          setDrivers([]);
+          setVehicles([]);
+          console.error("Failed to fetch drivers or vehicles:", error);
+        }
       }
     };
 
-    fetchDrivers();
-  }, []);
+    fetchData();
+  }, [canAssignDrivers]);
 
-  useEffect(() => {
-    const fetchVehicles = async () => {
-      try {
-        const vehicleRes = await getVehicles();
-        setVehicles(vehicleRes?.data?.items ?? []);
-      } catch (error) {
-        setVehicles([]);
-        console.error("Failed to fetch vehicles:", error);
-      }
-    };
-
-    fetchVehicles();
-  }, []);
+  if (!canAssignDrivers) {
+    return notFound();
+  }
 
   return (
     <HeaderWrapper title="Driver Assignment">

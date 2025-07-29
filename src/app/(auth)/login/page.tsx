@@ -45,14 +45,17 @@ export default function LoginPage() {
       },
     },
     deny: {
-      vehicle: {
+      routes: {
         actions: {
-          [Action.update]: {},
+          [Action.read]: {},
+          [Action.assign]: {},
         },
         effect: PolicyEffect.Deny,
       },
     },
   };
+
+  console.log("sample rules", sampleRules);
 
   const handleLogin = async (data: LoginSchemaType) => {
     try {

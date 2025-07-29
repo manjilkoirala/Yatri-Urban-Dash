@@ -10,7 +10,11 @@ import HeaderWrapper from "@/components/headerWrapper";
 import AddOwnerForm from "@/components/owners/addOwner";
 import { createOwner } from "@/lib/api/api";
 import { toast } from "sonner";
-import { useRouter } from "next/navigation";
+import { notFound, useRouter } from "next/navigation";
+import { useSelector } from "react-redux";
+import { hasAccess, selectAccessRules } from "@/lib/utils/permissions/selector";
+import { Resource } from "@/lib/utils/enums/resourceEnum";
+import { Action } from "@/lib/utils/enums/actionEnum";
 
 const AddOwner = () => {
   const router = useRouter();
@@ -35,6 +39,13 @@ const AddOwner = () => {
       toast.error("Failed to add owner. Please try again.", error.message);
     }
   };
+
+  const accessRules = useSelector(selectAccessRules);
+  const canCreateOwners = hasAccess(accessRules, Resource.owner, Action.create);
+
+  if (!canCreateOwners) {
+    return notFound();
+  }
 
   return (
     <HeaderWrapper title="Add Owner">

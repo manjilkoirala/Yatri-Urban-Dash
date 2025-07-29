@@ -18,6 +18,9 @@ import {
   SidebarTrigger,
   useSidebar,
 } from "@/components/ui/sidebar";
+import { Action } from "@/lib/utils/enums/actionEnum";
+import { Resource } from "@/lib/utils/enums/resourceEnum";
+import { hasAccess, selectAccessRules } from "@/lib/utils/permissions/selector";
 
 import {
   Car,
@@ -30,32 +33,43 @@ import {
   CarFront,
   Settings as SettingsIcon,
   ChevronDown,
+  ShieldUser,
 } from "lucide-react";
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useSelector } from "react-redux";
 
-const adminRoutes = [
+const baseRoutes = [
   {
     title: "Vehicles",
     url: "/vehicles",
     icon: <Car size={18} />,
+    resourceKey: Resource.vehicle,
   },
   {
     title: "Owners",
     url: "/owners",
     icon: <UserSquare size={18} />,
+    resourceKey: Resource.owner,
   },
   {
     title: "Routes",
     url: "/routes",
     icon: <Map size={18} />,
+    resourceKey: Resource.routes,
   },
   {
     title: "Drivers",
     url: "/drivers",
     icon: <Users size={18} />,
+    resourceKey: Resource.driver,
+  },
+  {
+    title: "Policies",
+    url: "/policies",
+    icon: <ShieldUser size={18} />,
+    resourceKey: Resource.accessManagement,
   },
   {
     type: "divider",
@@ -69,22 +83,25 @@ const adminRoutes = [
         title: "Assign Drivers",
         url: "/assign-drivers",
         icon: <UserPlus size={16} />,
+        resourceKey: Resource.driver,
+        actions: Action.assign,
       },
       {
         title: "Assign Routes",
         url: "/assign-routes",
         icon: <MapPin size={16} />,
+        resourceKey: Resource.routes,
+        actions: Action.assign,
       },
       {
         title: "Assign Vehicles",
         url: "/assign-vehicles",
         icon: <CarFront size={16} />,
+        resourceKey: Resource.vehicle,
+        actions: Action.assign,
       },
     ],
   },
-];
-
-const commonRoutes = [
   {
     type: "divider",
   },
@@ -98,30 +115,14 @@ const commonRoutes = [
 export function AppSidebar() {
   const { open, isMobile } = useSidebar();
   const pathname = usePathname();
-  const [loading, setLoading] = useState(true);
-  const [routesToShow, setRoutesToShow] = useState<any[]>([]);
 
-  useEffect(() => {
-    const role = "ADMIN";
-
-    if (!role) {
-      console.error("No role found");
-      return;
-    }
-
-    let routes: any[] = [...commonRoutes];
-    if (role === "ADMIN") {
-      routes = [...adminRoutes, ...commonRoutes];
-    }
-    setRoutesToShow(routes);
-    setLoading(false);
-  }, []);
+  const accessRules = useSelector(selectAccessRules);
 
   const isRouteActive = (route: any) => {
     if (route.url && pathname.startsWith(route.url)) return true;
     if (route.children) {
       return route.children.some((child: any) =>
-        pathname.startsWith(child.url),
+        pathname.startsWith(child.url)
       );
     }
     return false;
@@ -133,9 +134,20 @@ export function AppSidebar() {
       return <hr key={`divider-${index}`} className="my-2 border-gray-200" />;
     }
 
+    console.log("route.resourckey", route.resourceKey);
+    const isVisible = hasAccess(accessRules, route.resourceKey, Action.read);
+    if (!isVisible) {
+      return;
+    }
+    console.log("is visible", isVisible);
+
     // Nested menu
     if (route.hasChildren && route.children) {
       const isActive = isRouteActive(route);
+      // check access for nested children
+      const visibleChildren = route.children.filter((child: any) =>
+        hasAccess(accessRules, child.resourceKey, child.action ?? Action.read)
+      );
       return (
         <SidebarMenu key={index}>
           <Collapsible
@@ -163,7 +175,7 @@ export function AppSidebar() {
               </div>
               <CollapsibleContent>
                 <SidebarMenuSub>
-                  {route.children.map((child: any, childIndex: number) => (
+                  {visibleChildren.map((child: any, childIndex: number) => (
                     <SidebarMenuSubItem key={childIndex}>
                       <Link
                         href={child.url}
@@ -221,20 +233,7 @@ export function AppSidebar() {
       </SidebarHeader>
       <SidebarContent>
         <SidebarGroup>
-          {loading
-            ? Array(5)
-                .fill(0)
-                .map((_, index) => (
-                  <div
-                    key={index}
-                    className="flex items-center w-full gap-2 h-16 px-3 my-1 ml-2"
-                  >
-                    <div className="w-full h-10 bg-gray-200 animate-pulse rounded-md"></div>
-                  </div>
-                ))
-            : routesToShow.map((route, index) =>
-                renderSidebarItem(route, index),
-              )}
+          {baseRoutes.map((route, index) => renderSidebarItem(route, index))}
         </SidebarGroup>
       </SidebarContent>
       <SidebarFooter />
