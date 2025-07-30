@@ -48,10 +48,17 @@ export default function LoginPage() {
       routes: {
         actions: {
           [Action.read]: {},
-          [Action.assign]: {},
+          [Action.create]: {},
         },
         effect: PolicyEffect.Deny,
       },
+      // vehicle: {
+      //   actions: {
+      //     [Action.read]: {},
+      //     [Action.assign]: {},
+      //   },
+      //   effect: PolicyEffect.Deny,
+      // },
     },
   };
 

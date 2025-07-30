@@ -25,6 +25,7 @@ import {
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import React, { useState } from "react";
 import { Button } from "../ui/button";
+import SearchInput from "@/hooks/debounce-search";
 
 interface DataTableProps<TData extends object, TValue> {
   columns: ColumnDef<TData, TValue>[];
@@ -49,6 +50,7 @@ export function DataTable<TData extends object, TValue>({
   totalItems = data.length,
   onPageChange = () => null,
   onPageSizeChange = () => null,
+  setSearchQuery,
 }: DataTableProps<TData, TValue>) {
   const [sorting, setSorting] = useState<SortingState>([]);
 
@@ -113,6 +115,7 @@ export function DataTable<TData extends object, TValue>({
 
   return (
     <div className="space-y-4">
+      {setSearchQuery && <SearchInput setSearchQuery={setSearchQuery} />}
       <div className="w-full overflow-x-auto rounded-md border">
         <Table className="min-w-full table-auto">
           <TableHeader>

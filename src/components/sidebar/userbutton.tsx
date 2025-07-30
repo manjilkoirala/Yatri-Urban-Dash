@@ -31,7 +31,6 @@ const UserProfile: React.FC = () => {
             <div className="flex items-center text-black whitespace-nowrap gap-2 pr-4">
               <div className="flex flex-col">
                 <span className="text-sm">{name}</span>
-                <span className="text-gray-500 text-[12px]">Admin</span>
               </div>
               <ChevronDown className="w-4 h-4 rounded-full bg-gray-200" />
             </div>

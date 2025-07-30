@@ -1,18 +1,28 @@
 "use client";
 import HeaderWrapper from "@/components/headerWrapper";
 import DriversComponent from "@/components/drivers";
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { getDrivers } from "@/lib/api/api";
 import { Spinner } from "@/components/spinLoader";
 import { useSelector } from "react-redux";
 import { hasAccess, selectAccessRules } from "@/lib/utils/permissions/selector";
 import { Resource } from "@/lib/utils/enums/resourceEnum";
 import { Action } from "@/lib/utils/enums/actionEnum";
-import { notFound } from "next/navigation";
+import { usePagination } from "@/hooks/custom-pagination";
+import NotFound from "@/app/not-found";
 
 const Drivers = () => {
-  const [driver, setDriver] = useState([]);
-  const [loading, setLoading] = useState<boolean>(true);
+  const {
+    items: driver,
+    pageIndex,
+    pageSize,
+    totalItems,
+    isLoading,
+    pageCount,
+    fetchData,
+    handlePageChange,
+    handlePageSizeChange,
+  } = usePagination();
 
   const accessRules = useSelector(selectAccessRules);
   const canViewDrivers = hasAccess(accessRules, Resource.driver, Action.read);
@@ -23,28 +33,20 @@ const Drivers = () => {
   );
 
   useEffect(() => {
-    const fetchOwners = async () => {
+    const fetchVehicles = async () => {
       if (canViewDrivers) {
-        try {
-          const response = await getDrivers();
-          setDriver(response?.data?.items);
-        } catch (error) {
-          console.error("Failed to fetch owners:", error);
-        } finally {
-          setLoading(false);
-        }
+        await fetchData(getDrivers);
       }
-      return setLoading(false);
     };
 
-    fetchOwners();
-  }, [canViewDrivers]);
+    fetchVehicles();
+  }, [fetchData, canViewDrivers]);
 
   if (!canViewDrivers) {
-    return notFound();
+    return NotFound();
   }
 
-  if (loading) {
+  if (isLoading) {
     return (
       <div className="flex justify-center items-center mt-4">
         <Spinner size={"medium"} className="text-gray-500" />
@@ -58,7 +60,15 @@ const Drivers = () => {
       buttonTitle={canCreateDrivers ? "Add Driver" : undefined}
       link={canCreateDrivers ? "/drivers/add-driver" : undefined}
     >
-      <DriversComponent driver={driver} />
+      <DriversComponent
+        driver={driver}
+        pageIndex={pageIndex}
+        pageSize={pageSize}
+        onPageChange={handlePageChange}
+        onPageSizeChange={handlePageSizeChange}
+        totalItems={totalItems}
+        pageCount={pageCount}
+      />
     </HeaderWrapper>
   );
 };

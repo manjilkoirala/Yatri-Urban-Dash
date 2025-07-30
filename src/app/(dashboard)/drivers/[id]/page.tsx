@@ -44,7 +44,7 @@ const DriverDetails = () => {
   }, [driverId, canViewDrivers]);
 
   if (!canViewDrivers) {
-    return notFound;
+    return notFound();
   }
   if (loading) {
     return (

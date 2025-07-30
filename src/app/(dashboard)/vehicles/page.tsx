@@ -1,12 +1,13 @@
 "use client";
+import NotFound from "@/app/not-found";
 import HeaderWrapper from "@/components/headerWrapper";
 import { Spinner } from "@/components/spinLoader";
 import VehiclesComponent from "@/components/vehicles";
+import { usePagination } from "@/hooks/custom-pagination";
 import { getVehicles } from "@/lib/api/api";
 import { Action } from "@/lib/utils/enums/actionEnum";
 import { Resource } from "@/lib/utils/enums/resourceEnum";
 import { hasAccess, selectAccessRules } from "@/lib/utils/permissions/selector";
-import { notFound } from "next/navigation";
 import React, { useEffect, useState } from "react";
 import { useSelector } from "react-redux";
 
@@ -18,35 +19,34 @@ const Vehicles = () => {
     Resource.vehicle,
     Action.create,
   );
-  const [vehicles, setVehicles] = useState([]);
-  const [loading, setLoading] = useState<boolean>(true);
+  const [searchQuery, setSearchQuery] = useState("");
+  const {
+    items: vehicles,
+    pageIndex,
+    pageSize,
+    totalItems,
+    isLoading,
+    pageCount,
+    fetchData,
+    handlePageChange,
+    handlePageSizeChange,
+  } = usePagination();
 
   useEffect(() => {
     const fetchVehicles = async () => {
-      setLoading(true);
       if (canViewVehicles) {
-        try {
-          const response = await getVehicles();
-          setVehicles(response?.data?.items);
-          console.log("Fetched Vehicles:", response);
-        } catch (error) {
-          setVehicles([]);
-          console.error("Failed to fetch vehicles:", error);
-        } finally {
-          setLoading(false);
-        }
+        await fetchData(getVehicles, { q: searchQuery });
       }
-      return setLoading(false);
     };
 
     fetchVehicles();
-  }, [canViewVehicles]);
+  }, [fetchData, canViewVehicles, searchQuery]);
 
   if (!canViewVehicles) {
-    return notFound();
+    return NotFound();
   }
 
-  if (loading) {
+  if (isLoading) {
     return (
       <div className="flex justify-center items-center mt-4">
         <Spinner size={"medium"} className="text-gray-500" />
@@ -61,7 +61,16 @@ const Vehicles = () => {
       buttonTitle={canCreateVehicles ? "Add Vehicle" : undefined}
       link={canCreateVehicles ? "/vehicles/add-vehicle" : undefined}
     >
-      <VehiclesComponent vehicles={vehicles} />
+      <VehiclesComponent
+        vehicles={vehicles}
+        pageIndex={pageIndex}
+        pageSize={pageSize}
+        onPageChange={handlePageChange}
+        onPageSizeChange={handlePageSizeChange}
+        totalItems={totalItems}
+        pageCount={pageCount}
+        setSearchQuery={setSearchQuery}
+      />
     </HeaderWrapper>
   );
 };
