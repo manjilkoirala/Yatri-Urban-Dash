@@ -38,6 +38,7 @@ interface DataTableProps<TData extends object, TValue> {
   onPageChange?: (page: number) => void;
   onPageSizeChange?: (pageSize: number) => void;
   setSearchQuery?: (query: string) => void;
+  searchPlaceHolder?: string;
 }
 
 export function DataTable<TData extends object, TValue>({
@@ -51,6 +52,7 @@ export function DataTable<TData extends object, TValue>({
   onPageChange = () => null,
   onPageSizeChange = () => null,
   setSearchQuery,
+  searchPlaceHolder,
 }: DataTableProps<TData, TValue>) {
   const [sorting, setSorting] = useState<SortingState>([]);
 
@@ -115,7 +117,12 @@ export function DataTable<TData extends object, TValue>({
 
   return (
     <div className="space-y-4">
-      {setSearchQuery && <SearchInput setSearchQuery={setSearchQuery} />}
+      {setSearchQuery && (
+        <SearchInput
+          setSearchQuery={setSearchQuery}
+          placeholder={searchPlaceHolder}
+        />
+      )}
       <div className="w-full overflow-x-auto rounded-md border">
         <Table className="min-w-full table-auto">
           <TableHeader>
@@ -127,7 +134,7 @@ export function DataTable<TData extends object, TValue>({
                       ? null
                       : flexRender(
                           header.column.columnDef.header,
-                          header.getContext(),
+                          header.getContext()
                         )}
                   </TableHead>
                 ))}
@@ -143,7 +150,7 @@ export function DataTable<TData extends object, TValue>({
                       <TableCell key={cell.id}>
                         {flexRender(
                           cell.column.columnDef.cell,
-                          cell.getContext(),
+                          cell.getContext()
                         )}
                       </TableCell>
                     ))}

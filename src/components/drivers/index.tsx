@@ -10,6 +10,7 @@ const DriversComponent = ({
   onPageSizeChange,
   totalItems,
   pageCount,
+  setSearchQuery,
 }: any) => {
   console.log("Drivers data:", driver);
   return (
@@ -22,6 +23,8 @@ const DriversComponent = ({
       onPageSizeChange={onPageSizeChange}
       totalItems={totalItems}
       pageCount={pageCount}
+      setSearchQuery={setSearchQuery}
+      searchPlaceHolder="Search by name..."
     />
   );
 };

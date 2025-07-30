@@ -1,7 +1,7 @@
 "use client";
 import HeaderWrapper from "@/components/headerWrapper";
 import DriversComponent from "@/components/drivers";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { getDrivers } from "@/lib/api/api";
 import { Spinner } from "@/components/spinLoader";
 import { useSelector } from "react-redux";
@@ -29,18 +29,20 @@ const Drivers = () => {
   const canCreateDrivers = hasAccess(
     accessRules,
     Resource.driver,
-    Action.create,
+    Action.create
   );
+
+  const [searchQuery, setSearchQuery] = useState("");
 
   useEffect(() => {
     const fetchVehicles = async () => {
       if (canViewDrivers) {
-        await fetchData(getDrivers);
+        await fetchData(getDrivers, { q: searchQuery });
       }
     };
 
     fetchVehicles();
-  }, [fetchData, canViewDrivers]);
+  }, [fetchData, canViewDrivers, searchQuery]);
 
   if (!canViewDrivers) {
     return NotFound();
@@ -68,6 +70,7 @@ const Drivers = () => {
         onPageSizeChange={handlePageSizeChange}
         totalItems={totalItems}
         pageCount={pageCount}
+        setSearchQuery={setSearchQuery}
       />
     </HeaderWrapper>
   );

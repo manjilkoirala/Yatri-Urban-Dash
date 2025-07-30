@@ -1,20 +1,26 @@
 "use client";
-// components/SearchInput.js
 import { useState, useEffect } from "react";
 
-function SearchInput({ setSearchQuery }: any) {
+interface SearchInputProps {
+  setSearchQuery: (query: string) => void;
+  placeholder?: string;
+}
+
+function SearchInput({
+  setSearchQuery,
+  placeholder = "Search...",
+}: SearchInputProps) {
   const [inputValue, setInputValue] = useState("");
 
   useEffect(() => {
-    // Debounce function
     const handler = setTimeout(() => {
       setSearchQuery(inputValue);
-    }, 500); // Adjust delay as needed
+    }, 500); // delay by 500 seconds
 
-    return () => clearTimeout(handler); // Clear previous timeout if input changes
+    return () => clearTimeout(handler);
   }, [inputValue, setSearchQuery]);
 
-  const handleChange = (e: any) => {
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setInputValue(e.target.value);
   };
 
@@ -23,7 +29,7 @@ function SearchInput({ setSearchQuery }: any) {
       type="text"
       value={inputValue}
       onChange={handleChange}
-      placeholder="Search..."
+      placeholder={placeholder}
       className="border rounded-md px-3 py-2"
     />
   );

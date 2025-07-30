@@ -45,13 +45,13 @@ export default function LoginPage() {
       },
     },
     deny: {
-      routes: {
-        actions: {
-          [Action.read]: {},
-          [Action.create]: {},
-        },
-        effect: PolicyEffect.Deny,
-      },
+      // routes: {
+      //   actions: {
+      //     [Action.read]: {},
+      //     [Action.create]: {},
+      //   },
+      //   effect: PolicyEffect.Deny,
+      // },
       // vehicle: {
       //   actions: {
       //     [Action.read]: {},

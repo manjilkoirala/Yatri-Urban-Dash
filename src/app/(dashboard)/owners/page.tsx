@@ -1,4 +1,5 @@
 "use client";
+import NotFound from "@/app/not-found";
 import HeaderWrapper from "@/components/headerWrapper";
 import OwnersComponent from "@/components/owners";
 import { Spinner } from "@/components/spinLoader";
@@ -7,8 +8,7 @@ import { getOwners } from "@/lib/api/api";
 import { Action } from "@/lib/utils/enums/actionEnum";
 import { Resource } from "@/lib/utils/enums/resourceEnum";
 import { hasAccess, selectAccessRules } from "@/lib/utils/permissions/selector";
-import { notFound } from "next/navigation";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useSelector } from "react-redux";
 
 const Owners = () => {
@@ -27,14 +27,21 @@ const Owners = () => {
   const accessRules = useSelector(selectAccessRules);
   const canViewOwners = hasAccess(accessRules, Resource.owner, Action.read);
   const canCreateOwners = hasAccess(accessRules, Resource.owner, Action.create);
+  const [searchQuery, setSearchQuery] = useState("");
 
   useEffect(() => {
     const fetchOwners = async () => {
-      await fetchData(getOwners);
+      if (canViewOwners) {
+        await fetchData(getOwners, { q: searchQuery });
+      }
     };
 
     fetchOwners();
-  }, [fetchData]);
+  }, [fetchData, searchQuery, canViewOwners]);
+
+  if (!canViewOwners) {
+    return NotFound();
+  }
 
   if (isLoading) {
     return (
@@ -44,9 +51,6 @@ const Owners = () => {
     );
   }
 
-  if (!canViewOwners) {
-    return notFound();
-  }
   return (
     <HeaderWrapper
       title="Owners"
@@ -61,6 +65,7 @@ const Owners = () => {
         onPageSizeChange={handlePageSizeChange}
         totalItems={totalItems}
         pageCount={pageCount}
+        setSearchQuery={setSearchQuery}
       />
     </HeaderWrapper>
   );
