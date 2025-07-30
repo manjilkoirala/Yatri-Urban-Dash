@@ -45,7 +45,7 @@ const CreatePolicyForm = ({ policies }: any) => {
   const [groupedResources, setGroupedResources] = useState<ResourceGroup[]>([]);
   const [selectedResources, setSelectedResources] = useState<number[]>([]);
   const [selectedRules, setSelectedRules] = useState<Record<number, string[]>>(
-    {}
+    {},
   );
   const [selectedEffects, setSelectedEffects] = useState<
     Record<number, PolicyEffect>
@@ -128,7 +128,7 @@ const CreatePolicyForm = ({ policies }: any) => {
 
   const handleSelectAllRules = (
     resourceId: number,
-    actionList: ActionItem[]
+    actionList: ActionItem[],
   ) => {
     const allRuleNames = actionList.map((r) => r.name);
     const current = selectedRules[resourceId] || [];
@@ -311,7 +311,7 @@ const CreatePolicyForm = ({ policies }: any) => {
                                   type="checkbox"
                                   checked={
                                     selectedConditions[action.id]?.includes(
-                                      cond.id
+                                      cond.id,
                                     ) || false
                                   }
                                   onChange={() =>

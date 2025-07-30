@@ -14,7 +14,7 @@ const EditPolicy = () => {
   const canEditPolicy = hasAccess(
     accessRules,
     Resource.accessManagement,
-    Action.update
+    Action.update,
   );
 
   const params = useParams();
