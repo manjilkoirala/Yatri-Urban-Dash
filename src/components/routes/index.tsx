@@ -10,6 +10,7 @@ const RoutesComponent = ({
   onPageSizeChange,
   totalItems,
   pageCount,
+  setSearchQuery,
 }: any) => {
   const routeData = routes.map((route: any) => {
     const stopNames = route.stops.map((s: any) => s.name).join(", ");
@@ -36,6 +37,8 @@ const RoutesComponent = ({
       onPageSizeChange={onPageSizeChange}
       totalItems={totalItems}
       pageCount={pageCount}
+      setSearchQuery={setSearchQuery}
+      searchPlaceHolder="Search by name...."
     />
   );
 };

@@ -210,7 +210,7 @@ export const getRouteById = async (routeId: string) => {
 // /access-rules/resources/actions
 export const getResourcesActions = async () => {
   try {
-    const response = await apiClient.get(`/access-rules/resources/actions`);
+    const response = await apiClient.get(`/access-control/resources/actions`);
     return response.data;
   } catch (error) {
     console.error("Error fetching owners:", error);
@@ -260,6 +260,19 @@ export const getVehicleById = async (vehicleId: string) => {
     return response.data;
   } catch (error) {
     console.error("Error fetching vehicle:", error);
+    throw error; // Re-throw the error for further handling
+  }
+};
+
+// get all policies
+export const getPolicies = async (
+  params: Record<string, string | number | undefined> = {},
+) => {
+  try {
+    const response = await apiClient.get("/access-control", params);
+    return response.data;
+  } catch (error) {
+    console.error("Error fetching drivers:", error);
     throw error; // Re-throw the error for further handling
   }
 };

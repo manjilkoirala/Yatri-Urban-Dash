@@ -8,7 +8,7 @@ import { getRoutes } from "@/lib/api/api";
 import { Action } from "@/lib/utils/enums/actionEnum";
 import { Resource } from "@/lib/utils/enums/resourceEnum";
 import { hasAccess, selectAccessRules } from "@/lib/utils/permissions/selector";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useSelector } from "react-redux";
 
 const Routes = () => {
@@ -32,15 +32,17 @@ const Routes = () => {
     Action.create,
   );
 
+  const [searchQuery, setSearchQuery] = useState("");
+
   useEffect(() => {
     const fetchRoutes = async () => {
       if (canViewRoutes) {
-        await fetchData(getRoutes);
+        await fetchData(getRoutes, { q: searchQuery });
       }
     };
 
     fetchRoutes();
-  }, [fetchData, canViewRoutes]);
+  }, [fetchData, canViewRoutes, searchQuery]);
 
   if (!canViewRoutes) {
     return NotFound();
@@ -67,6 +69,7 @@ const Routes = () => {
         onPageSizeChange={handlePageSizeChange}
         totalItems={totalItems}
         pageCount={pageCount}
+        setSearchQuery={setSearchQuery}
       />
     </HeaderWrapper>
   );

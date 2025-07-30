@@ -55,10 +55,10 @@ export function usePagination<T>({
           ...additionalParamsRef.current,
           ...newAdditionalParams,
         };
+        setPageIndex(0);
       }
 
       try {
-        setIsLoading(true);
         const response = await fetchFunction({
           page: pageIndex + 1,
           limit: pageSize,

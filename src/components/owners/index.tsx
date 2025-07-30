@@ -10,6 +10,7 @@ const OwnersComponent = ({
   onPageSizeChange,
   totalItems,
   pageCount,
+  setSearchQuery,
 }: any) => {
   console.log("Owners data:", owners);
   return (
@@ -22,6 +23,8 @@ const OwnersComponent = ({
       onPageChange={onPageChange}
       onPageSizeChange={onPageSizeChange}
       pageCount={pageCount}
+      setSearchQuery={setSearchQuery}
+      searchPlaceHolder="Search by name..."
     />
   );
 };
