@@ -1,17 +1,22 @@
-import { Action } from "@/lib/utils/enums/actionEnum";
+import { PolicyEffect } from "@/lib/utils/enums/policyEffect";
 
-export type ResourcePolicy = {
-  actions: Action[];
-  effect?: "allow" | "deny";
+export type ActionDefinition = {
+  actionCondition?: ResourceActionCondition;
+};
+
+type ResourceActionCondition = {
+  label: string;
+  condition: Record<string, unknown>;
+};
+
+type ResourcePolicy = {
+  actions: Record<string, ActionDefinition>;
+  effect?: PolicyEffect;
 };
 
 export type AllowDenyPolicy = {
-  allow: {
-    [resource: string]: ResourcePolicy;
-  };
-  deny: {
-    [resource: string]: ResourcePolicy;
-  };
+  allow: Record<string, ResourcePolicy>;
+  deny: Record<string, ResourcePolicy>;
 };
 
 export interface ActionCondition {

@@ -6,24 +6,42 @@ import { Route } from "@/interfaces/routes";
 import { getRoutes, getVehicles } from "@/lib/api/api";
 import { useEffect, useState } from "react";
 import AssignRouteToVehicle from "@/components/assignRoutes";
+import { hasAccess, selectAccessRules } from "@/lib/utils/permissions/selector";
+import { useSelector } from "react-redux";
+import { Resource } from "@/lib/utils/enums/resourceEnum";
+import { Action } from "@/lib/utils/enums/actionEnum";
+import { notFound } from "next/navigation";
 
 const AssignVehiclesPage = () => {
   const [routeLists, setRouteLists] = useState<Route[]>([]);
   const [vehicleLists, setVehicleLists] = useState<Vehicle[]>([]);
 
+  const accessRules = useSelector(selectAccessRules);
+  const canAssignRoutes = hasAccess(
+    accessRules,
+    Resource.routes,
+    Action.assign,
+  );
+
   useEffect(() => {
     const fetchVechicleOwnerLists = async () => {
-      const vehicleRes = await getVehicles();
-      const routeRes = await getRoutes();
+      if (canAssignRoutes) {
+        const vehicleRes = await getVehicles();
+        const routeRes = await getRoutes();
 
-      console.log("vehicle res", vehicleRes);
-      console.log("route res", routeRes);
+        console.log("vehicle res", vehicleRes);
+        console.log("route res", routeRes);
 
-      setVehicleLists(vehicleRes?.data?.items ?? []);
-      setRouteLists(routeRes?.data?.items ?? []);
+        setVehicleLists(vehicleRes?.data?.items ?? []);
+        setRouteLists(routeRes?.data?.items ?? []);
+      }
     };
     fetchVechicleOwnerLists();
-  }, []);
+  }, [canAssignRoutes]);
+
+  if (!canAssignRoutes) {
+    return notFound();
+  }
 
   console.log("Routes", routeLists);
   return (

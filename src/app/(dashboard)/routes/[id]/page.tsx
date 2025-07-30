@@ -3,8 +3,12 @@ import HeaderWrapper from "@/components/headerWrapper";
 import RouteDetailsPage from "@/components/routes/details";
 import { Spinner } from "@/components/spinLoader";
 import { getRouteById } from "@/lib/api/api";
-import { useParams } from "next/navigation";
+import { Action } from "@/lib/utils/enums/actionEnum";
+import { Resource } from "@/lib/utils/enums/resourceEnum";
+import { hasAccess, selectAccessRules } from "@/lib/utils/permissions/selector";
+import { notFound, useParams } from "next/navigation";
 import React, { useEffect, useState } from "react";
+import { useSelector } from "react-redux";
 
 const RouteDetails = () => {
   const params = useParams();
@@ -12,21 +16,31 @@ const RouteDetails = () => {
   const [routeData, setRouteData] = useState<any>([]);
   const [loading, setLoading] = useState(true);
 
+  const accessRules = useSelector(selectAccessRules);
+  const canViewRoutes = hasAccess(accessRules, Resource.routes, Action.read);
+
   useEffect(() => {
     const fetchRoutes = async () => {
-      try {
-        const response = await getRouteById(routeId);
-        console.log("res", response);
-        setRouteData(response?.data);
-        setLoading(false);
-      } catch (error) {
-        console.log(error);
-      } finally {
-        setLoading(false);
+      if (canViewRoutes) {
+        try {
+          const response = await getRouteById(routeId);
+          console.log("res", response);
+          setRouteData(response?.data);
+          setLoading(false);
+        } catch (error) {
+          console.log(error);
+        } finally {
+          setLoading(false);
+        }
       }
+      setLoading(false);
     };
     fetchRoutes();
-  }, [routeId]);
+  }, [routeId, canViewRoutes]);
+
+  if (!canViewRoutes) {
+    return notFound();
+  }
 
   if (loading) {
     return (

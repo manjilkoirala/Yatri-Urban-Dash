@@ -2,9 +2,28 @@ import React from "react";
 import { DataTable } from "../dataTable";
 import { ownerColumns } from "./table/ownerColumn";
 
-const OwnersComponent = ({ owners }: any) => {
+const OwnersComponent = ({
+  owners,
+  pageIndex,
+  pageSize,
+  onPageChange,
+  onPageSizeChange,
+  totalItems,
+  pageCount,
+}: any) => {
   console.log("Owners data:", owners);
-  return <DataTable columns={ownerColumns} data={owners} />;
+  return (
+    <DataTable
+      columns={ownerColumns}
+      data={owners}
+      totalItems={totalItems}
+      pageIndex={pageIndex}
+      pageSize={pageSize}
+      onPageChange={onPageChange}
+      onPageSizeChange={onPageSizeChange}
+      pageCount={pageCount}
+    />
+  );
 };
 
 export default OwnersComponent;

@@ -2,30 +2,41 @@
 import HeaderWrapper from "@/components/headerWrapper";
 import OwnersComponent from "@/components/owners";
 import { Spinner } from "@/components/spinLoader";
+import { usePagination } from "@/hooks/custom-pagination";
 import { getOwners } from "@/lib/api/api";
-import { useEffect, useState } from "react";
+import { Action } from "@/lib/utils/enums/actionEnum";
+import { Resource } from "@/lib/utils/enums/resourceEnum";
+import { hasAccess, selectAccessRules } from "@/lib/utils/permissions/selector";
+import { notFound } from "next/navigation";
+import { useEffect } from "react";
+import { useSelector } from "react-redux";
 
 const Owners = () => {
-  const [owners, setOwners] = useState([]);
-  const [loading, setLoading] = useState<boolean>(true);
+  const {
+    items: owners,
+    pageIndex,
+    pageSize,
+    totalItems,
+    isLoading,
+    pageCount,
+    fetchData,
+    handlePageChange,
+    handlePageSizeChange,
+  } = usePagination();
+
+  const accessRules = useSelector(selectAccessRules);
+  const canViewOwners = hasAccess(accessRules, Resource.owner, Action.read);
+  const canCreateOwners = hasAccess(accessRules, Resource.owner, Action.create);
 
   useEffect(() => {
     const fetchOwners = async () => {
-      setLoading(true);
-      try {
-        const response = await getOwners();
-        setOwners(response?.data?.items);
-      } catch (error) {
-        console.error("Failed to fetch owners:", error);
-      } finally {
-        setLoading(false);
-      }
+      await fetchData(getOwners);
     };
 
     fetchOwners();
-  }, []);
+  }, [fetchData]);
 
-  if (loading) {
+  if (isLoading) {
     return (
       <div className="flex justify-center items-center mt-4">
         <Spinner size={"medium"} className="text-gray-500" />
@@ -33,13 +44,24 @@ const Owners = () => {
     );
   }
 
+  if (!canViewOwners) {
+    return notFound();
+  }
   return (
     <HeaderWrapper
       title="Owners"
-      buttonTitle="Add Owner"
-      link="/owners/add-owner"
+      buttonTitle={canCreateOwners ? "Add Owner" : undefined}
+      link={canCreateOwners ? "/owners/add-owner" : undefined}
     >
-      <OwnersComponent owners={owners} />
+      <OwnersComponent
+        owners={owners}
+        pageIndex={pageIndex}
+        pageSize={pageSize}
+        onPageChange={handlePageChange}
+        onPageSizeChange={handlePageSizeChange}
+        totalItems={totalItems}
+        pageCount={pageCount}
+      />
     </HeaderWrapper>
   );
 };

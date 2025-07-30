@@ -4,36 +4,26 @@ import { Action } from "./enums/actionEnum";
 export const matchesResourceActionEffect = (
   rules: AllowDenyPolicy,
   resource: string,
-  actions: Action[],
+  actions: Action,
 ): boolean => {
-  const deny = rules?.deny ?? {};
-  const allow = rules?.allow ?? {};
+  const denyActions = {
+    ...(rules?.deny?.["*"]?.actions ?? {}),
+    ...(rules?.deny?.[resource]?.actions ?? {}),
+  };
 
-  const denyActions = [
-    ...(deny["*"]?.actions ?? []),
-    ...(deny[resource]?.actions ?? []),
-  ];
+  if (denyActions[actions] || denyActions["*"]) {
+    return false;
+  }
 
-  const isDenied = denyActions.length
-    ? actions.some(
-        (action) =>
-          denyActions.includes(action) || denyActions.includes(Action.all),
-      )
-    : false;
+  const allowActions = {
+    ...(rules?.allow?.["*"]?.actions ?? {}),
+    ...(rules?.allow?.[resource]?.actions ?? {}),
+  };
 
-  if (isDenied) return false;
+  const allowDef = allowActions[actions] ?? allowActions["*"];
+  if (!allowDef) {
+    return false;
+  }
 
-  const allowActions = [
-    ...(allow["*"]?.actions ?? []),
-    ...(allow[resource]?.actions ?? []),
-  ];
-
-  const isAllowed = allowActions.length
-    ? actions.every(
-        (action) =>
-          allowActions.includes(action) || allowActions.includes(Action.all),
-      )
-    : false;
-
-  return isAllowed;
+  return true;
 };
