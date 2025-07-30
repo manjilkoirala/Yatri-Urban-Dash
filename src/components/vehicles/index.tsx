@@ -24,6 +24,7 @@ const VehiclesComponent = ({
         onPageSizeChange={onPageSizeChange}
         pageCount={pageCount}
         setSearchQuery={setSearchQuery}
+        searchPlaceHolder="Search by chassis no....."
       />
     </div>
   );
