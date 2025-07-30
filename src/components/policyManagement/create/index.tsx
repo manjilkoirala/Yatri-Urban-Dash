@@ -40,12 +40,12 @@ const groupPermissions = (items: any[]): ResourceGroup[] => {
   return Object.values(map);
 };
 
-const CreatePolicyForm = () => {
-  const { register, handleSubmit } = useForm<PolicyFormValues>();
+const CreatePolicyForm = ({ policies }: any) => {
+  const { register, handleSubmit, reset } = useForm<PolicyFormValues>();
   const [groupedResources, setGroupedResources] = useState<ResourceGroup[]>([]);
   const [selectedResources, setSelectedResources] = useState<number[]>([]);
   const [selectedRules, setSelectedRules] = useState<Record<number, string[]>>(
-    {},
+    {}
   );
   const [selectedEffects, setSelectedEffects] = useState<
     Record<number, PolicyEffect>
@@ -53,6 +53,12 @@ const CreatePolicyForm = () => {
   const [selectedConditions, setSelectedConditions] = useState<
     Record<number, number[]>
   >({});
+
+  useEffect(() => {
+    if (policies) {
+      reset(policies);
+    }
+  }, [policies, reset]);
 
   useEffect(() => {
     const loadData = async () => {
@@ -122,7 +128,7 @@ const CreatePolicyForm = () => {
 
   const handleSelectAllRules = (
     resourceId: number,
-    actionList: ActionItem[],
+    actionList: ActionItem[]
   ) => {
     const allRuleNames = actionList.map((r) => r.name);
     const current = selectedRules[resourceId] || [];
@@ -305,7 +311,7 @@ const CreatePolicyForm = () => {
                                   type="checkbox"
                                   checked={
                                     selectedConditions[action.id]?.includes(
-                                      cond.id,
+                                      cond.id
                                     ) || false
                                   }
                                   onChange={() =>
