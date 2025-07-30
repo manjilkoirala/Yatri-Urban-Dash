@@ -19,7 +19,7 @@ interface PaginationResult<T> {
       limit: number;
       [key: string]: any;
     }) => Promise<any>,
-    additionalParams?: Record<string, any>
+    additionalParams?: Record<string, any>,
   ) => Promise<void>;
   handlePageChange: (newPage: number) => void;
   handlePageSizeChange: (newPageSize: number) => void;
@@ -48,7 +48,7 @@ export function usePagination<T>({
         limit: number;
         [key: string]: any;
       }) => Promise<any>,
-      newAdditionalParams?: Record<string, any>
+      newAdditionalParams?: Record<string, any>,
     ) => {
       if (newAdditionalParams) {
         additionalParamsRef.current = {
@@ -82,7 +82,7 @@ export function usePagination<T>({
         setIsLoading(false);
       }
     },
-    [pageIndex, pageSize]
+    [pageIndex, pageSize],
   );
 
   const handlePageChange = useCallback((newPage: number) => {

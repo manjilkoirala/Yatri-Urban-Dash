@@ -28,12 +28,12 @@ const PolicyPage = () => {
   const canViewPolicies = hasAccess(
     accessRules,
     Resource.accessManagement,
-    Action.read
+    Action.read,
   );
   const canCreatePolicies = hasAccess(
     accessRules,
     Resource.accessManagement,
-    Action.create
+    Action.create,
   );
 
   const [searchQuery, setSearchQuery] = useState("");
