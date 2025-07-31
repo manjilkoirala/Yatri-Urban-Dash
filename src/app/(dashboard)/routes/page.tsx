@@ -1,15 +1,12 @@
 "use client";
-import NotFound from "@/app/not-found";
+
 import HeaderWrapper from "@/components/headerWrapper";
 import RoutesComponent from "@/components/routes";
 import { Spinner } from "@/components/spinLoader";
 import { usePagination } from "@/hooks/custom-pagination";
 import { getRoutes } from "@/lib/api/api";
-import { Action } from "@/lib/utils/enums/actionEnum";
-import { Resource } from "@/lib/utils/enums/resourceEnum";
-import { hasAccess, selectAccessRules } from "@/lib/utils/permissions/selector";
+
 import { useEffect, useState } from "react";
-import { useSelector } from "react-redux";
 
 const Routes = () => {
   const {
@@ -24,29 +21,15 @@ const Routes = () => {
     handlePageSizeChange,
   } = usePagination();
 
-  const accessRules = useSelector(selectAccessRules);
-  const canViewRoutes = hasAccess(accessRules, Resource.routes, Action.read);
-  const canCreateRoutes = hasAccess(
-    accessRules,
-    Resource.routes,
-    Action.create,
-  );
-
   const [searchQuery, setSearchQuery] = useState("");
 
   useEffect(() => {
     const fetchRoutes = async () => {
-      if (canViewRoutes) {
-        await fetchData(getRoutes, { q: searchQuery });
-      }
+      await fetchData(getRoutes, { q: searchQuery });
     };
 
     fetchRoutes();
-  }, [fetchData, canViewRoutes, searchQuery]);
-
-  if (!canViewRoutes) {
-    return NotFound();
-  }
+  }, [fetchData, searchQuery]);
 
   if (isLoading) {
     return (
@@ -58,8 +41,8 @@ const Routes = () => {
   return (
     <HeaderWrapper
       title="Routes"
-      buttonTitle={canCreateRoutes ? "Add Route" : undefined}
-      link={canCreateRoutes ? "/routes/add-route" : undefined}
+      buttonTitle={"Add Route"}
+      link={"/routes/add-route"}
     >
       <RoutesComponent
         routes={routes}

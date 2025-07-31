@@ -8,11 +8,7 @@ import { createRoute } from "@/lib/api/api";
 import HeaderWrapper from "@/components/headerWrapper";
 import AddRouteForm from "@/components/routes/addRoutes";
 import { toast } from "sonner";
-import { notFound, useRouter } from "next/navigation";
-import { useSelector } from "react-redux";
-import { hasAccess, selectAccessRules } from "@/lib/utils/permissions/selector";
-import { Resource } from "@/lib/utils/enums/resourceEnum";
-import { Action } from "@/lib/utils/enums/actionEnum";
+import { useRouter } from "next/navigation";
 
 const AddRoute = () => {
   type AddRouteInput = z.infer<typeof addRouteSchema>;
@@ -53,17 +49,6 @@ const AddRoute = () => {
       console.error("Error creating route:", err);
     }
   };
-
-  const accessRules = useSelector(selectAccessRules);
-  const canCreateRoutes = hasAccess(
-    accessRules,
-    Resource.routes,
-    Action.create,
-  );
-
-  if (!canCreateRoutes) {
-    return notFound();
-  }
 
   return (
     <HeaderWrapper title="Add Route">

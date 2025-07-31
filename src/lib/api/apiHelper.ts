@@ -33,7 +33,7 @@ instance.interceptors.request.use(
   },
   (error) => {
     return Promise.reject(error);
-  },
+  }
 );
 
 // Add response interceptor to handle 401 error (Unauthorized)
@@ -49,7 +49,7 @@ instance.interceptors.response.use(
     }
 
     return Promise.reject(error); // Return the error for further handling
-  },
+  }
 );
 
 // GET request

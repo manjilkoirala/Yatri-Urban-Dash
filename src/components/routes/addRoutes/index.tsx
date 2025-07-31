@@ -13,6 +13,7 @@ export default function AddRouteForm({
   isSubmitting,
   control,
   setValue,
+  isEditMode = false, // default false
 }: any) {
   const {
     fields: stopFields,
@@ -171,7 +172,7 @@ export default function AddRouteForm({
                       </div>
                     </div>
                   );
-                }),
+                })
               )}
 
               {errors.fares && (
@@ -200,7 +201,13 @@ export default function AddRouteForm({
             disabled={isSubmitting}
             className="px-6 py-2 text-white bg-blue-600 hover:bg-blue-700 rounded-md text-sm font-semibold"
           >
-            {isSubmitting ? "Adding..." : "Add Route"}
+            {isSubmitting
+              ? isEditMode
+                ? "Updating..."
+                : "Adding..."
+              : isEditMode
+                ? "Update Route"
+                : "Add Route"}
           </Button>
         </CardFooter>
       </form>
