@@ -210,7 +210,7 @@ export const getRouteById = async (routeId: string) => {
 // /access-rules/resources/actions
 export const getResourcesActions = async () => {
   try {
-    const response = await apiClient.get(`/access-control/resources/actions`);
+    const response = await apiClient.get(`/access-rules/resources/actions`);
     return response.data;
   } catch (error) {
     console.error("Error fetching owners:", error);
@@ -269,7 +269,7 @@ export const getPolicies = async (
   params: Record<string, string | number | undefined> = {},
 ) => {
   try {
-    const response = await apiClient.get("/access-control", params);
+    const response = await apiClient.get("/access-policy", params);
     return response.data;
   } catch (error) {
     console.error("Error fetching drivers:", error);
@@ -277,13 +277,49 @@ export const getPolicies = async (
   }
 };
 
-//get policy by id
-export const getPolicyById = async (policyId: string) => {
+// get acces policy by id access-policy/1
+export const getAccessPolicyById = async (policyId: string) => {
   try {
-    const response = await apiClient.get(`/access-control/${policyId}`);
+    const response = await apiClient.get(`/access-policy/${policyId}`);
     return response.data;
   } catch (error) {
     console.error("Error fetching vehicle:", error);
+    throw error; // Re-throw the error for further handling
+  }
+};
+
+//get policy by id
+export const getPolicyById = async (policyId: string) => {
+  try {
+    const response = await apiClient.get(`/access-policy/rules/${policyId}`);
+    return response.data;
+  } catch (error) {
+    console.error("Error fetching vehicle:", error);
+    throw error; // Re-throw the error for further handling
+  }
+};
+
+// update policy. access-policy/122
+export const updatePolicy = async (
+  policyId: string,
+  data: PolicyFormValues,
+) => {
+  try {
+    const response = await apiClient.patch(`access-policy/${policyId}`, data);
+    return response.data;
+  } catch (error) {
+    console.error("Error assigning route:", error);
+    throw error; // Re-throw the error for further handling
+  }
+};
+
+// patch rules to policy. access-rules/234
+export const patchPolicyRules = async (policyId: string, data: any) => {
+  try {
+    const response = await apiClient.patch(`access-rules/${policyId}`, data);
+    return response.data;
+  } catch (error) {
+    console.error("Error assigning route:", error);
     throw error; // Re-throw the error for further handling
   }
 };

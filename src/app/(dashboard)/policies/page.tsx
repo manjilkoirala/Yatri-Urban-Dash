@@ -39,13 +39,13 @@ const PolicyPage = () => {
   const [searchQuery, setSearchQuery] = useState("");
 
   useEffect(() => {
-    const fetchVehicles = async () => {
+    const fetchPolicies = async () => {
       if (canViewPolicies) {
         await fetchData(getPolicies, { q: searchQuery });
       }
     };
 
-    fetchVehicles();
+    fetchPolicies();
   }, [fetchData, canViewPolicies, searchQuery]);
 
   if (!canViewPolicies) {

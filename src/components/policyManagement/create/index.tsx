@@ -5,44 +5,32 @@ import { Card } from "@/components/ui/card";
 import { PolicyEffect } from "@/lib/utils/enums/policyEffect";
 import {
   createPolicy,
-  getResourcesActions,
   attachPolicyRules,
+  patchPolicyRules,
+  updatePolicy,
 } from "@/lib/api/api";
-import { formatText } from "@/lib/utils";
+import { formatText, normalizeEditData } from "@/lib/utils";
 import {
   ActionItem,
   PolicyFormValues,
   ResourceGroup,
 } from "@/interfaces/policies";
-import { useRouter } from "next/navigation";
+import { useParams, useRouter } from "next/navigation";
 
-const groupPermissions = (items: any[]): ResourceGroup[] => {
-  const map: Record<string, ResourceGroup> = {};
-
-  items.forEach((item) => {
-    const key = item.resource.name;
-
-    if (!map[key]) {
-      map[key] = {
-        resourceId: item.resourceId,
-        resourceName: item.resource.name,
-        actions: [],
-      };
-    }
-
-    map[key].actions.push({
-      id: item.id,
-      name: item.name,
-      actionCondition: item.actionCondition || [],
-    });
-  });
-
-  return Object.values(map);
+type CreatePolicyFormProps = {
+  policies?: any;
+  groupedResources: ResourceGroup[];
+  isCreate?: boolean;
+  accessPolicy?: any;
 };
 
-const CreatePolicyForm = ({ policies }: any) => {
+const CreatePolicyForm = ({
+  policies,
+  groupedResources,
+  isCreate,
+  accessPolicy,
+}: CreatePolicyFormProps) => {
   const { register, handleSubmit, reset } = useForm<PolicyFormValues>();
-  const [groupedResources, setGroupedResources] = useState<ResourceGroup[]>([]);
   const [selectedResources, setSelectedResources] = useState<number[]>([]);
   const [selectedRules, setSelectedRules] = useState<Record<number, string[]>>(
     {},
@@ -53,21 +41,24 @@ const CreatePolicyForm = ({ policies }: any) => {
   const [selectedConditions, setSelectedConditions] = useState<
     Record<number, number[]>
   >({});
+  const router = useRouter();
 
+  // Initialize form (edit mode)
   useEffect(() => {
-    if (policies) {
-      reset(policies);
+    if (policies?.items) {
+      const { selectedResources, selectedRules, selectedEffects } =
+        normalizeEditData(policies.items, groupedResources);
+
+      setSelectedResources(selectedResources);
+      setSelectedRules(selectedRules);
+      setSelectedEffects(selectedEffects);
+
+      reset({
+        title: accessPolicy.title || "",
+        description: accessPolicy.description || "",
+      });
     }
-  }, [policies, reset]);
-
-  useEffect(() => {
-    const loadData = async () => {
-      const res = await getResourcesActions();
-      const grouped = groupPermissions(res?.data?.items || []);
-      setGroupedResources(grouped);
-    };
-    loadData();
-  }, []);
+  }, [accessPolicy, groupedResources, reset, policies]);
 
   const toggleResource = (id: number) => {
     const isSelected = selectedResources.includes(id);
@@ -139,22 +130,31 @@ const CreatePolicyForm = ({ policies }: any) => {
     }));
   };
 
-  const router = useRouter();
+  const params = useParams();
+  const id = params?.id as string;
   const onSubmit = async (data: PolicyFormValues) => {
     try {
-      const created = await createPolicy({
-        title: data.title,
-        description: data.description,
-      });
-      const policyId = created?.data?.id;
-      if (!policyId) return;
+      let policyId = policies?.id; // for edit
+
+      if (isCreate) {
+        const created = await createPolicy({
+          title: data.title,
+          description: data.description,
+        });
+        policyId = created?.data?.id;
+      } else {
+        await updatePolicy(id, {
+          title: data.title,
+          description: data.description,
+        });
+      }
 
       const allowActions: {
         resourceActionId: number;
         actionConditionId?: number;
       }[] = [];
       const denyActions: {
-        resourceActionId?: number;
+        resourceActionId: number;
         actionConditionId?: number;
       }[] = [];
 
@@ -177,7 +177,7 @@ const CreatePolicyForm = ({ policies }: any) => {
 
           if (effect === PolicyEffect.Allow) {
             allowActions.push(...entries);
-          } else if (effect === PolicyEffect.Deny) {
+          } else {
             denyActions.push(...entries);
           }
         });
@@ -185,17 +185,24 @@ const CreatePolicyForm = ({ policies }: any) => {
 
       const payload = {
         allowActions,
-        denyActions: denyActions.length ? denyActions : [],
-        policyId: policyId,
+        denyActions,
       };
 
-      const response = await attachPolicyRules(payload);
-      if (response.status === "success") {
-        console.log("Policy created and rules attached successfully.");
-        router.back();
+      if (isCreate) {
+        await attachPolicyRules({ policyId, ...payload });
+      } else {
+        await patchPolicyRules(id, payload);
       }
+
+      console.log(
+        `Policy ${isCreate ? "created" : "updated"} and rules attached successfully.`,
+      );
+      router.back();
     } catch (error) {
-      console.error("Failed to create policy and attach rules:", error);
+      console.error(
+        "Failed to create or update policy and attach rules:",
+        error,
+      );
     }
   };
 
@@ -302,7 +309,7 @@ const CreatePolicyForm = ({ policies }: any) => {
 
                         {action.actionCondition.length > 0 && (
                           <div className="ml-6 mt-1 flex flex-col gap-2">
-                            {action.actionCondition.map((cond: any) => (
+                            {action.actionCondition.map((cond) => (
                               <label
                                 key={cond.id}
                                 className="flex items-center gap-2 text-sm text-gray-600"
@@ -310,13 +317,17 @@ const CreatePolicyForm = ({ policies }: any) => {
                                 <input
                                   type="checkbox"
                                   checked={
-                                    selectedConditions[action.id]?.includes(
-                                      cond.id,
-                                    ) || false
+                                    typeof cond.id === "number"
+                                      ? selectedConditions[action.id]?.includes(
+                                          cond.id,
+                                        ) || false
+                                      : false
                                   }
-                                  onChange={() =>
-                                    toggleCondition(action.id, cond.id)
-                                  }
+                                  onChange={() => {
+                                    if (typeof cond.id === "number") {
+                                      toggleCondition(action.id, cond.id);
+                                    }
+                                  }}
                                 />
                                 {formatText(cond.label)}
                               </label>
@@ -381,7 +392,7 @@ const CreatePolicyForm = ({ policies }: any) => {
             type="submit"
             className="bg-[#30D5C8] hover:bg-chart-3 px-8 h-10 text-h3 font-bold text-white rounded-lg"
           >
-            Create
+            {isCreate ? "Create" : "Update"}
           </Button>
         </div>
       </form>
