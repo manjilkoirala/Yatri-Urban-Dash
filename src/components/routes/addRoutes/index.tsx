@@ -172,7 +172,7 @@ export default function AddRouteForm({
                       </div>
                     </div>
                   );
-                })
+                }),
               )}
 
               {errors.fares && (
