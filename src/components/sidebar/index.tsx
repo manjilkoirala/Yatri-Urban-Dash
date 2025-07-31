@@ -119,7 +119,7 @@ export function AppSidebar() {
     if (route.url && pathname.startsWith(route.url)) return true;
     if (route.children) {
       return route.children.some((child: any) =>
-        pathname.startsWith(child.url)
+        pathname.startsWith(child.url),
       );
     }
     return false;
@@ -143,7 +143,7 @@ export function AppSidebar() {
       const isActive = isRouteActive(route);
       // check access for nested children
       const visibleChildren = route.children.filter((child: any) =>
-        hasAccess(child.resourceKey, child.action ?? Action.read)
+        hasAccess(child.resourceKey, child.action ?? Action.read),
       );
       return (
         <SidebarMenu key={index}>
