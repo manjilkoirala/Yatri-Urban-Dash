@@ -1,3 +1,5 @@
+/* eslint-disable @typescript-eslint/no-unused-vars */
+/* eslint-disable no-unused-vars */
 // page.tsx
 "use client";
 
@@ -23,7 +25,7 @@ const ProfilePage = () => {
         ? ownerSchema
         : role === "driver"
           ? driverSchema
-          : commonSchema,
+          : commonSchema
     ),
     defaultValues: {},
   });
@@ -54,7 +56,8 @@ const ProfilePage = () => {
 
   const onSubmit = async (data: any) => {
     try {
-      await updateUserDetails({ data, role });
+      const { email, phoneNumber, ...payload } = data;
+      await updateUserDetails({ data: payload, role });
       toast.success("Profile updated successfully!");
     } catch (err) {
       console.error(err);
