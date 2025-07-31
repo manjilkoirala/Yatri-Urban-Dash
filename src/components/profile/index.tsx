@@ -20,7 +20,7 @@ const ProfileComp = ({ form, role, onSubmit }: ProfileCompProps) => {
     name: string,
     label: string,
     type: string = "text",
-    hidden: boolean = false
+    hidden: boolean = false,
   ) => (
     <div className="space-y-2">
       <Label htmlFor={name}>{label}</Label>
