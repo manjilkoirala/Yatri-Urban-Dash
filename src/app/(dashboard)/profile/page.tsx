@@ -15,9 +15,18 @@ import ProfileComp from "@/components/profile";
 import HeaderWrapper from "@/components/headerWrapper";
 import { getUserDetails, updateUserDetails } from "@/lib/api/api";
 import { toast } from "sonner";
+import Cookies from "js-cookie";
 
 const ProfilePage = () => {
   const [role, setRole] = React.useState<string>("");
+  const accessRulesCookie = Cookies.get("accessRules");
+
+  // Safely parse the cookie value or default to an empty object
+  const storedAccessRules = accessRulesCookie
+    ? JSON.parse(accessRulesCookie)
+    : {};
+
+  console.log("stored access rules", storedAccessRules);
 
   const form = useForm({
     resolver: zodResolver(

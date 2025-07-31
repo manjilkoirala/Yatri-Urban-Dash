@@ -1,14 +1,26 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
+import { hasAccess } from "./lib/utils/permissions/selector";
+import { Action } from "./lib/utils/enums/actionEnum";
+import { Resource } from "./lib/utils/enums/resourceEnum";
 
 export function middleware(request: NextRequest) {
   const token = request.cookies.get("token")?.value;
+  const accessRulesCookie = request.cookies.get("accessRules")?.value;
   const { pathname } = request.nextUrl;
 
-  // Define protected routes (routes that require authentication)
-  const protectedRoutes = ["/vehicles", "/dashboard", "/owners", "/drivers"];
+  const resourceMap: Record<string, Resource> = {
+    owners: Resource.owner,
+    drivers: Resource.driver,
+    routes: Resource.routes,
+    vehicles: Resource.vehicle,
+    policies: Resource.accessManagement,
+    "assign-drivers": Resource.driver,
+    "assign-routes": Resource.routes,
+    "assign-vehicles": Resource.vehicle,
+  };
 
-  // Define auth routes (routes that authenticated users shouldn't access)
+  const protectedRoutes = Object.keys(resourceMap).map((key) => `/${key}`);
   const authRoutes = [
     "/login",
     "/forgot-password",
@@ -16,42 +28,36 @@ export function middleware(request: NextRequest) {
     "/reset-password",
   ];
 
-  if (pathname === "/") {
-    return NextResponse.redirect(new URL("/profile", request.url));
-  }
-
-  // Check if the current path is a protected route
   const isProtectedRoute = protectedRoutes.some((route) =>
     pathname.startsWith(route),
   );
-
-  // Check if the current path is an auth route
-  const isAuthRoute = authRoutes.some((route) => pathname.startsWith(route));
-
-  // If user is not logged in and trying to access protected routes
   if (!token && isProtectedRoute) {
     return NextResponse.redirect(new URL("/login", request.url));
   }
 
-  // If user is logged in and trying to access auth routes
+  if (pathname === "/") {
+    return NextResponse.redirect(new URL("/profile", request.url));
+  }
+
+  const basePath = pathname.split("/")[1];
+  if (token && accessRulesCookie && resourceMap[basePath]) {
+    const resource = resourceMap[basePath];
+
+    console.log("resource", resource);
+
+    if (!hasAccess(resource, Action.read, accessRulesCookie)) {
+      return NextResponse.rewrite(new URL("/not-found", request.url));
+    }
+  }
+
+  const isAuthRoute = authRoutes.some((route) => pathname.startsWith(route));
   if (token && isAuthRoute) {
     return NextResponse.redirect(new URL("/vehicles", request.url));
   }
 
-  // Allow the request to proceed
   return NextResponse.next();
 }
 
 export const config = {
-  matcher: [
-    /*
-     * Match all request paths except for the ones starting with:
-     * - api (API routes)
-     * - _next/static (static files)
-     * - _next/image (image optimization files)
-     * - favicon.ico (favicon file)
-     * - public folder
-     */
-    "/((?!api|_next/static|_next/image|favicon.ico|public).*)",
-  ],
+  matcher: ["/((?!api|_next/static|_next/image|favicon.ico|public).*)"],
 };

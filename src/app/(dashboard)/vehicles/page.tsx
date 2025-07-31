@@ -1,5 +1,4 @@
 "use client";
-import NotFound from "@/app/not-found";
 import HeaderWrapper from "@/components/headerWrapper";
 import { Spinner } from "@/components/spinLoader";
 import VehiclesComponent from "@/components/vehicles";
@@ -7,18 +6,12 @@ import { usePagination } from "@/hooks/custom-pagination";
 import { getVehicles } from "@/lib/api/api";
 import { Action } from "@/lib/utils/enums/actionEnum";
 import { Resource } from "@/lib/utils/enums/resourceEnum";
-import { hasAccess, selectAccessRules } from "@/lib/utils/permissions/selector";
+import { hasAccess } from "@/lib/utils/permissions/selector";
 import React, { useEffect, useState } from "react";
-import { useSelector } from "react-redux";
 
 const Vehicles = () => {
-  const accessRules = useSelector(selectAccessRules);
-  const canViewVehicles = hasAccess(accessRules, Resource.vehicle, Action.read);
-  const canCreateVehicles = hasAccess(
-    accessRules,
-    Resource.vehicle,
-    Action.create,
-  );
+  // const canViewVehicles = hasAccess(Resource.vehicle, Action.read);
+  const canCreateVehicles = hasAccess(Resource.vehicle, Action.create);
   const [searchQuery, setSearchQuery] = useState("");
   const {
     items: vehicles,
@@ -34,17 +27,17 @@ const Vehicles = () => {
 
   useEffect(() => {
     const fetchVehicles = async () => {
-      if (canViewVehicles) {
-        await fetchData(getVehicles, { q: searchQuery });
-      }
+      // if (canViewVehicles) {
+      await fetchData(getVehicles, { q: searchQuery });
+      // }
     };
 
     fetchVehicles();
-  }, [fetchData, canViewVehicles, searchQuery]);
+  }, [fetchData, searchQuery]);
 
-  if (!canViewVehicles) {
-    return NotFound();
-  }
+  // if (!canViewVehicles) {
+  //   return NotFound();
+  // }
 
   if (isLoading) {
     return (

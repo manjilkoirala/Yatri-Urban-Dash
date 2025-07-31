@@ -8,11 +8,11 @@ import { createRoute } from "@/lib/api/api";
 import HeaderWrapper from "@/components/headerWrapper";
 import AddRouteForm from "@/components/routes/addRoutes";
 import { toast } from "sonner";
-import { notFound, useRouter } from "next/navigation";
-import { useSelector } from "react-redux";
-import { hasAccess, selectAccessRules } from "@/lib/utils/permissions/selector";
+import { useRouter } from "next/navigation";
+import { hasAccess } from "@/lib/utils/permissions/selector";
 import { Resource } from "@/lib/utils/enums/resourceEnum";
 import { Action } from "@/lib/utils/enums/actionEnum";
+import NotFound from "@/app/not-found";
 
 const AddRoute = () => {
   type AddRouteInput = z.infer<typeof addRouteSchema>;
@@ -54,15 +54,10 @@ const AddRoute = () => {
     }
   };
 
-  const accessRules = useSelector(selectAccessRules);
-  const canCreateRoutes = hasAccess(
-    accessRules,
-    Resource.routes,
-    Action.create,
-  );
+  const canCreateRoutes = hasAccess(Resource.routes, Action.create);
 
   if (!canCreateRoutes) {
-    return notFound();
+    return NotFound();
   }
 
   return (

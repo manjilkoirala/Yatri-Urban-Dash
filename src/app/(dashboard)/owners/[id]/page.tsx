@@ -6,10 +6,9 @@ import { Spinner } from "@/components/spinLoader";
 import { getOwnerById } from "@/lib/api/api";
 import { Action } from "@/lib/utils/enums/actionEnum";
 import { Resource } from "@/lib/utils/enums/resourceEnum";
-import { hasAccess, selectAccessRules } from "@/lib/utils/permissions/selector";
+import { hasAccess } from "@/lib/utils/permissions/selector";
 import { notFound, useParams } from "next/navigation";
 import React, { useEffect, useState } from "react";
-import { useSelector } from "react-redux";
 
 const OwnerDetails = () => {
   const params = useParams();
@@ -18,8 +17,7 @@ const OwnerDetails = () => {
   const [ownerData, setOwnerData] = useState<any | null>(null);
   const [loading, setLoading] = useState<boolean>(true);
 
-  const accessRules = useSelector(selectAccessRules);
-  const canViewOwners = hasAccess(accessRules, Resource.owner, Action.read);
+  const canViewOwners = hasAccess(Resource.owner, Action.read);
 
   useEffect(() => {
     if (!ownerId) return;

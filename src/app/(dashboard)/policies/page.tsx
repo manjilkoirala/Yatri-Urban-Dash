@@ -6,10 +6,8 @@ import { usePagination } from "@/hooks/custom-pagination";
 import { getPolicies } from "@/lib/api/api";
 import { Action } from "@/lib/utils/enums/actionEnum";
 import { Resource } from "@/lib/utils/enums/resourceEnum";
-import { hasAccess, selectAccessRules } from "@/lib/utils/permissions/selector";
-import { notFound } from "next/navigation";
+import { hasAccess } from "@/lib/utils/permissions/selector";
 import React, { useEffect, useState } from "react";
-import { useSelector } from "react-redux";
 
 const PolicyPage = () => {
   const {
@@ -24,33 +22,17 @@ const PolicyPage = () => {
     handlePageSizeChange,
   } = usePagination();
 
-  const accessRules = useSelector(selectAccessRules);
-  const canViewPolicies = hasAccess(
-    accessRules,
-    Resource.accessManagement,
-    Action.read,
-  );
-  const canCreatePolicies = hasAccess(
-    accessRules,
-    Resource.accessManagement,
-    Action.create,
-  );
+  const canCreatePolicies = hasAccess(Resource.accessManagement, Action.create);
 
   const [searchQuery, setSearchQuery] = useState("");
 
   useEffect(() => {
     const fetchPolicies = async () => {
-      if (canViewPolicies) {
-        await fetchData(getPolicies, { q: searchQuery });
-      }
+      await fetchData(getPolicies, { q: searchQuery });
     };
 
     fetchPolicies();
-  }, [fetchData, canViewPolicies, searchQuery]);
-
-  if (!canViewPolicies) {
-    return notFound();
-  }
+  }, [fetchData, searchQuery]);
 
   if (isLoading) {
     return (

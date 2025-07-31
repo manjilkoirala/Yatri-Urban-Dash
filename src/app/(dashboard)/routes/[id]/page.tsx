@@ -5,10 +5,9 @@ import { Spinner } from "@/components/spinLoader";
 import { getRouteById } from "@/lib/api/api";
 import { Action } from "@/lib/utils/enums/actionEnum";
 import { Resource } from "@/lib/utils/enums/resourceEnum";
-import { hasAccess, selectAccessRules } from "@/lib/utils/permissions/selector";
+import { hasAccess } from "@/lib/utils/permissions/selector";
 import { notFound, useParams } from "next/navigation";
 import React, { useEffect, useState } from "react";
-import { useSelector } from "react-redux";
 
 const RouteDetails = () => {
   const params = useParams();
@@ -16,8 +15,7 @@ const RouteDetails = () => {
   const [routeData, setRouteData] = useState<any>([]);
   const [loading, setLoading] = useState(true);
 
-  const accessRules = useSelector(selectAccessRules);
-  const canViewRoutes = hasAccess(accessRules, Resource.routes, Action.read);
+  const canViewRoutes = hasAccess(Resource.routes, Action.read);
 
   useEffect(() => {
     const fetchRoutes = async () => {

@@ -16,7 +16,7 @@ const NotFound = () => {
         The page you are looking for might have been removed, had its name
         changed, or is temporarily unavailable.
       </p>
-      <Button onClick={() => router.push("/profile")}>Go Back Home</Button>
+      <Button onClick={() => router.back()}>Go Back Home</Button>
     </div>
   );
 };

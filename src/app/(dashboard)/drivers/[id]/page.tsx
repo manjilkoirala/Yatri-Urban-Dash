@@ -6,10 +6,9 @@ import { Spinner } from "@/components/spinLoader";
 import { getDriverById } from "@/lib/api/api";
 import { Action } from "@/lib/utils/enums/actionEnum";
 import { Resource } from "@/lib/utils/enums/resourceEnum";
-import { hasAccess, selectAccessRules } from "@/lib/utils/permissions/selector";
+import { hasAccess } from "@/lib/utils/permissions/selector";
 import { notFound, useParams } from "next/navigation";
 import React, { useEffect, useState } from "react";
-import { useSelector } from "react-redux";
 
 const DriverDetails = () => {
   const params = useParams();
@@ -18,8 +17,7 @@ const DriverDetails = () => {
   const [driverData, setDriverData] = useState<any | null>(null);
   const [loading, setLoading] = useState<boolean>(true);
 
-  const accessRules = useSelector(selectAccessRules);
-  const canViewDrivers = hasAccess(accessRules, Resource.driver, Action.read);
+  const canViewDrivers = hasAccess(Resource.driver, Action.read);
 
   useEffect(() => {
     if (!driverId) return;

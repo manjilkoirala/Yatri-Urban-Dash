@@ -1,4 +1,5 @@
 "use client";
+import NotFound from "@/app/not-found";
 import HeaderWrapper from "@/components/headerWrapper";
 import PolicyManagementComp from "@/components/policyManagement";
 import { Spinner } from "@/components/spinLoader";
@@ -11,18 +12,12 @@ import {
 import { groupPermissions } from "@/lib/utils";
 import { Action } from "@/lib/utils/enums/actionEnum";
 import { Resource } from "@/lib/utils/enums/resourceEnum";
-import { hasAccess, selectAccessRules } from "@/lib/utils/permissions/selector";
-import { notFound, useParams } from "next/navigation";
+import { hasAccess } from "@/lib/utils/permissions/selector";
+import { useParams } from "next/navigation";
 import React, { useEffect, useState } from "react";
-import { useSelector } from "react-redux";
 
 const EditPolicy = () => {
-  const accessRules = useSelector(selectAccessRules);
-  const canEditPolicy = hasAccess(
-    accessRules,
-    Resource.accessManagement,
-    Action.update,
-  );
+  const canEditPolicy = hasAccess(Resource.accessManagement, Action.update);
 
   const params = useParams();
   const policyId = params?.id as string;
@@ -53,7 +48,7 @@ const EditPolicy = () => {
   }, [policyId]);
 
   if (!canEditPolicy) {
-    return notFound();
+    return NotFound();
   }
 
   if (isLoading) {

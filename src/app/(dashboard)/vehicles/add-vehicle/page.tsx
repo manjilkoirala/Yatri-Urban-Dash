@@ -6,14 +6,14 @@ import { addVehicleSchema } from "@/lib/utils/validations/vehicleSchema";
 import HeaderWrapper from "@/components/headerWrapper";
 import AddVehicleForm from "@/components/vehicles/addVehicle";
 import React from "react";
-import { notFound, useRouter } from "next/navigation";
+import { useRouter } from "next/navigation";
 import { AddVehicleInput } from "@/lib/utils/validations/vehicleSchema";
 import { createVehicle } from "@/lib/api/api";
 import { toast } from "sonner";
-import { hasAccess, selectAccessRules } from "@/lib/utils/permissions/selector";
+import { hasAccess } from "@/lib/utils/permissions/selector";
 import { Resource } from "@/lib/utils/enums/resourceEnum";
 import { Action } from "@/lib/utils/enums/actionEnum";
-import { useSelector } from "react-redux";
+import NotFound from "@/app/not-found";
 
 const AddVehicle = () => {
   const router = useRouter();
@@ -39,15 +39,9 @@ const AddVehicle = () => {
     }
   };
 
-  const accessRules = useSelector(selectAccessRules);
-
-  const canCreateVehicles = hasAccess(
-    accessRules,
-    Resource.vehicle,
-    Action.create,
-  );
+  const canCreateVehicles = hasAccess(Resource.vehicle, Action.create);
   if (!canCreateVehicles) {
-    return notFound();
+    return NotFound();
   }
 
   return (

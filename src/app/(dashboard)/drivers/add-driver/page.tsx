@@ -9,13 +9,13 @@ import {
   addDriverSchema,
 } from "@/lib/utils/validations/driverSchema";
 import AddDriverForm from "@/components/drivers/addDriver";
-import { notFound, useRouter } from "next/navigation";
+import { useRouter } from "next/navigation";
 import { createDriver } from "@/lib/api/api";
 import { toast } from "sonner";
-import { useSelector } from "react-redux";
-import { hasAccess, selectAccessRules } from "@/lib/utils/permissions/selector";
+import { hasAccess } from "@/lib/utils/permissions/selector";
 import { Resource } from "@/lib/utils/enums/resourceEnum";
 import { Action } from "@/lib/utils/enums/actionEnum";
+import NotFound from "@/app/not-found";
 
 const AddDriver = () => {
   const router = useRouter();
@@ -40,15 +40,10 @@ const AddDriver = () => {
     }
   };
 
-  const accessRules = useSelector(selectAccessRules);
-  const canCreateDrivers = hasAccess(
-    accessRules,
-    Resource.driver,
-    Action.create,
-  );
+  const canCreateDrivers = hasAccess(Resource.driver, Action.create);
 
   if (!canCreateDrivers) {
-    return notFound();
+    return NotFound();
   }
   return (
     <HeaderWrapper title="Add Driver">

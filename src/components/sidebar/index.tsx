@@ -20,7 +20,6 @@ import {
 } from "@/components/ui/sidebar";
 import { Action } from "@/lib/utils/enums/actionEnum";
 import { Resource } from "@/lib/utils/enums/resourceEnum";
-import { hasAccess, selectAccessRules } from "@/lib/utils/permissions/selector";
 
 import {
   Car,
@@ -38,7 +37,6 @@ import {
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useSelector } from "react-redux";
 
 const baseRoutes = [
   {
@@ -116,8 +114,6 @@ export function AppSidebar() {
   const { open, isMobile } = useSidebar();
   const pathname = usePathname();
 
-  const accessRules = useSelector(selectAccessRules);
-
   const isRouteActive = (route: any) => {
     if (route.url && pathname.startsWith(route.url)) return true;
     if (route.children) {
@@ -135,19 +131,19 @@ export function AppSidebar() {
     }
 
     console.log("route.resourckey", route.resourceKey);
-    const isVisible = hasAccess(accessRules, route.resourceKey, Action.read);
-    if (!isVisible) {
-      return;
-    }
-    console.log("is visible", isVisible);
+    // const isVisible = hasAccess(route.resourceKey, Action.read);
+    // if (!isVisible) {
+    //   return;
+    // }
+    // console.log("is visible", isVisible);
 
     // Nested menu
     if (route.hasChildren && route.children) {
       const isActive = isRouteActive(route);
       // check access for nested children
-      const visibleChildren = route.children.filter((child: any) =>
-        hasAccess(accessRules, child.resourceKey, child.action ?? Action.read),
-      );
+      // const visibleChildren = route.children.filter((child: any) =>
+      //   hasAccess(child.resourceKey, child.action ?? Action.read)
+      // );
       return (
         <SidebarMenu key={index}>
           <Collapsible
@@ -175,7 +171,7 @@ export function AppSidebar() {
               </div>
               <CollapsibleContent>
                 <SidebarMenuSub>
-                  {visibleChildren.map((child: any, childIndex: number) => (
+                  {route.children.map((child: any, childIndex: number) => (
                     <SidebarMenuSubItem key={childIndex}>
                       <Link
                         href={child.url}

@@ -1,6 +1,6 @@
 import React from "react";
 import { DataTable } from "../dataTable";
-import { PolicyColumns } from "./policyTable/policiesColumn";
+import { getPolicyColumns } from "./policyTable/policiesColumn";
 
 const PolicyComp = ({
   policies,
@@ -12,6 +12,7 @@ const PolicyComp = ({
   pageCount,
   setSearchQuery,
 }: any) => {
+  const PolicyColumns = getPolicyColumns();
   return (
     <>
       <DataTable
