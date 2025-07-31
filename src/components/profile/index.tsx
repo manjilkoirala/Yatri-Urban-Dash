@@ -24,7 +24,7 @@ const ProfileComp = ({ form, role, onSubmit }: ProfileCompProps) => {
     label: string,
     type: string = "text",
     hidden: boolean = false,
-    disabled: boolean = false
+    disabled: boolean = false,
   ) => (
     <div className="space-y-2">
       <Label htmlFor={name}>{label}</Label>
@@ -59,14 +59,14 @@ const ProfileComp = ({ form, role, onSubmit }: ProfileCompProps) => {
                   "Bank Name",
                   "text",
                   false,
-                  !isEditing
+                  !isEditing,
                 )}
                 {renderField(
                   "bankAccountNumber",
                   "Bank Account Number",
                   "text",
                   false,
-                  !isEditing
+                  !isEditing,
                 )}
               </>
             )}
@@ -77,7 +77,7 @@ const ProfileComp = ({ form, role, onSubmit }: ProfileCompProps) => {
                 "License Number",
                 "text",
                 false,
-                !isEditing
+                !isEditing,
               )}
           </div>
         </CardContent>
