@@ -47,7 +47,7 @@ export default function LoginPage() {
     deny: {
       owner: {
         actions: {
-          // [Action.read]: {},
+          [Action.read]: {},
           [Action.create]: {},
         },
         effect: PolicyEffect.Deny,

@@ -20,6 +20,7 @@ import {
 } from "@/components/ui/sidebar";
 import { Action } from "@/lib/utils/enums/actionEnum";
 import { Resource } from "@/lib/utils/enums/resourceEnum";
+import { hasAccess } from "@/lib/utils/permissions/selector";
 
 import {
   Car,
@@ -118,7 +119,7 @@ export function AppSidebar() {
     if (route.url && pathname.startsWith(route.url)) return true;
     if (route.children) {
       return route.children.some((child: any) =>
-        pathname.startsWith(child.url),
+        pathname.startsWith(child.url)
       );
     }
     return false;
@@ -131,19 +132,19 @@ export function AppSidebar() {
     }
 
     console.log("route.resourckey", route.resourceKey);
-    // const isVisible = hasAccess(route.resourceKey, Action.read);
-    // if (!isVisible) {
-    //   return;
-    // }
-    // console.log("is visible", isVisible);
+    const isVisible = hasAccess(route.resourceKey, Action.read);
+    if (!isVisible) {
+      return;
+    }
+    console.log("is visible", isVisible);
 
     // Nested menu
     if (route.hasChildren && route.children) {
       const isActive = isRouteActive(route);
       // check access for nested children
-      // const visibleChildren = route.children.filter((child: any) =>
-      //   hasAccess(child.resourceKey, child.action ?? Action.read)
-      // );
+      const visibleChildren = route.children.filter((child: any) =>
+        hasAccess(child.resourceKey, child.action ?? Action.read)
+      );
       return (
         <SidebarMenu key={index}>
           <Collapsible
@@ -171,7 +172,7 @@ export function AppSidebar() {
               </div>
               <CollapsibleContent>
                 <SidebarMenuSub>
-                  {route.children.map((child: any, childIndex: number) => (
+                  {visibleChildren.map((child: any, childIndex: number) => (
                     <SidebarMenuSubItem key={childIndex}>
                       <Link
                         href={child.url}
