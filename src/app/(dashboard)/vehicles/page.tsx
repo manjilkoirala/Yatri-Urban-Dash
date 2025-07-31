@@ -17,7 +17,7 @@ const Vehicles = () => {
   const canCreateVehicles = hasAccess(
     accessRules,
     Resource.vehicle,
-    Action.create,
+    Action.create
   );
   const [searchQuery, setSearchQuery] = useState("");
   const {

@@ -17,12 +17,12 @@ export function middleware(request: NextRequest) {
   ];
 
   if (pathname === "/") {
-    return NextResponse.redirect(new URL("/vehicles", request.url));
+    return NextResponse.redirect(new URL("/routes", request.url));
   }
 
   // Check if the current path is a protected route
   const isProtectedRoute = protectedRoutes.some((route) =>
-    pathname.startsWith(route),
+    pathname.startsWith(route)
   );
 
   // Check if the current path is an auth route

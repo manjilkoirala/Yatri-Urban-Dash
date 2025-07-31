@@ -8,7 +8,7 @@ export const selectAccessRules = (state: RootState) =>
 export const hasAccess = (
   rules: ReturnType<typeof selectAccessRules>,
   resource: string,
-  actions: Action,
+  actions: Action
 ): boolean => {
   if (!rules) return false;
   return matchesResourceActionEffect(rules, resource, actions);

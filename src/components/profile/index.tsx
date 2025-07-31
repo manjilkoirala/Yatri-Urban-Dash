@@ -2,138 +2,68 @@
 
 import { Card, CardContent, CardFooter } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
+import { UseFormReturn } from "react-hook-form";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 
 interface ProfileCompProps {
-  register: any;
-  errors: any;
+  form: UseFormReturn<any>;
+  role: string;
+  onSubmit: () => void;
 }
 
-const ProfileComp = ({ register, errors }: ProfileCompProps) => {
+const ProfileComp = ({ form, role, onSubmit }: ProfileCompProps) => {
+  const { register, formState } = form;
+  const { errors }: any = formState;
+
+  const renderField = (
+    name: string,
+    label: string,
+    type: string = "text",
+    hidden: boolean = false
+  ) => (
+    <div className="space-y-2">
+      <Label htmlFor={name}>{label}</Label>
+      <Input
+        type={type}
+        id={name}
+        {...register(name)}
+        className="w-full"
+        hidden={hidden}
+      />
+      {errors[name] && (
+        <p className="text-sm text-red-500">{errors[name]?.message}</p>
+      )}
+    </div>
+  );
+
   return (
-    <Card className="w-full bg-white shadow-md">
-      <form className="flex flex-col gap-4">
+    <Card className="w-full  mx-auto bg-white shadow-lg border rounded-2xl">
+      <form onSubmit={onSubmit} className="flex flex-col gap-6 py-4">
         <CardContent>
-          {/* Header */}
-          <div className="mb-6 space-y-1">
-            <h2 className="text-lg font-semibold">Profile</h2>
-            <span className="text-xs w-fit px-3 py-1 rounded-md bg-yellow-100 text-yellow-700">
-              Admin
-            </span>
-          </div>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            {renderField("firstName", "First Name")}
+            {renderField("lastName", "Last Name")}
+            {renderField("email", "Email", "email")}
+            {renderField("phoneNumber", "Phone Number")}
+            {/* {renderField("password", "Password")} */}
 
-          {/* Profile Info */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            {/* Name */}
-            <div>
-              <label htmlFor="name" className="block text-sm font-medium">
-                Full Name
-              </label>
-              <input
-                {...register("name")}
-                id="name"
-                type="text"
-                disabled
-                className="mt-1 block w-full border rounded px-3 py-2 bg-gray-100"
-              />
-              {errors.name && (
-                <p className="text-sm text-red-500">{errors.name.message}</p>
-              )}
-            </div>
+            {role === "owner" && (
+              <>
+                {renderField("bankName", "Bank Name")}
+                {renderField("bankAccountNumber", "Bank Account Number")}
+              </>
+            )}
 
-            {/* Email */}
-            <div>
-              <label htmlFor="email" className="block text-sm font-medium">
-                Email
-              </label>
-              <input
-                {...register("email")}
-                id="email"
-                type="email"
-                disabled
-                className="mt-1 block w-full border rounded px-3 py-2 bg-gray-100"
-              />
-              {errors.email && (
-                <p className="text-sm text-red-500">{errors.email.message}</p>
-              )}
-            </div>
-
-            {/* Phone Number */}
-            <div>
-              <label
-                htmlFor="phone_number"
-                className="block text-sm font-medium"
-              >
-                Phone Number
-              </label>
-              <input
-                {...register("phone_number")}
-                id="phone_number"
-                type="text"
-                disabled
-                className="mt-1 block w-full border rounded px-3 py-2 bg-gray-100"
-              />
-              {errors.phone_number && (
-                <p className="text-sm text-red-500">
-                  {errors.phone_number.message}
-                </p>
-              )}
-            </div>
+            {role === "driver" &&
+              renderField("licenseNumber", "License Number")}
           </div>
         </CardContent>
 
-        <CardFooter>
-          <Button disabled>Save</Button>
-        </CardFooter>
-
-        <CardContent className="pt-0 border-t">
-          <h2 className="text-lg font-semibold mb-4">Change Password</h2>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            {/* Current Password */}
-            <div>
-              <label
-                htmlFor="current_password"
-                className="block text-sm font-medium"
-              >
-                Current Password
-              </label>
-              <input
-                {...register("current_password")}
-                id="current_password"
-                type="password"
-                disabled
-                className="mt-1 block w-full border rounded px-3 py-2 bg-gray-100"
-              />
-              {errors.current_password && (
-                <p className="text-sm text-red-500">
-                  {errors.current_password.message}
-                </p>
-              )}
-            </div>
-
-            {/* New Password */}
-            <div>
-              <label htmlFor="password" className="block text-sm font-medium">
-                New Password
-              </label>
-              <input
-                {...register("password")}
-                id="password"
-                type="password"
-                disabled
-                className="mt-1 block w-full border rounded px-3 py-2 bg-gray-100"
-              />
-              {errors.password && (
-                <p className="text-sm text-red-500">
-                  {errors.password.message}
-                </p>
-              )}
-            </div>
-          </div>
-        </CardContent>
-
-        <CardFooter>
-          <Button disabled>Save</Button>
+        <CardFooter className="flex justify-end">
+          <Button type="submit" className="px-6">
+            Save Changes
+          </Button>
         </CardFooter>
       </form>
     </Card>
