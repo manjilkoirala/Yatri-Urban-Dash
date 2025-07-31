@@ -17,7 +17,7 @@ export function middleware(request: NextRequest) {
   ];
 
   if (pathname === "/") {
-    return NextResponse.redirect(new URL("/vehicles", request.url));
+    return NextResponse.redirect(new URL("/profile", request.url));
   }
 
   // Check if the current path is a protected route

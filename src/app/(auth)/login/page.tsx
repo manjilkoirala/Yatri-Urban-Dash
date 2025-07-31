@@ -71,7 +71,7 @@ export default function LoginPage() {
 
       toast.success("Login successful!");
 
-      dispatch(setAccessRules(sampleRules));
+      dispatch(setAccessRules(response?.data?.accessRules?.items));
 
       // Redirect to dashboard or home page
       router.push("/vehicles");

@@ -1,5 +1,4 @@
 "use client";
-import NotFound from "@/app/not-found";
 import HeaderWrapper from "@/components/headerWrapper";
 import OwnersComponent from "@/components/owners";
 import { Spinner } from "@/components/spinLoader";
@@ -8,6 +7,7 @@ import { getOwners } from "@/lib/api/api";
 import { Action } from "@/lib/utils/enums/actionEnum";
 import { Resource } from "@/lib/utils/enums/resourceEnum";
 import { hasAccess, selectAccessRules } from "@/lib/utils/permissions/selector";
+import { notFound } from "next/navigation";
 import { useEffect, useState } from "react";
 import { useSelector } from "react-redux";
 
@@ -40,7 +40,7 @@ const Owners = () => {
   }, [fetchData, searchQuery, canViewOwners]);
 
   if (!canViewOwners) {
-    return NotFound();
+    notFound();
   }
 
   if (isLoading) {

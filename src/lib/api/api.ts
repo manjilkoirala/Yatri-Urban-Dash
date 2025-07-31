@@ -323,3 +323,26 @@ export const patchPolicyRules = async (policyId: string, data: any) => {
     throw error; // Re-throw the error for further handling
   }
 };
+
+// get user details
+export const getUserDetails = async () => {
+  try {
+    const response = await apiClient.get("/auth/me");
+    console.log("User Details:", response.data);
+    return response.data;
+  } catch (error) {
+    console.error("Error fetching user details:", error);
+    throw error; // Re-throw the error for further handling
+  }
+};
+
+//update user details
+export const updateUserDetails = async ({ data, role }: any) => {
+  try {
+    const response = await apiClient.patch(`/${role}/self-update`, data);
+    return response.data;
+  } catch (error) {
+    console.error("Error updating user details:", error);
+    throw error; // Re-throw the error for further handling
+  }
+};
