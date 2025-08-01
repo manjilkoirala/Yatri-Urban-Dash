@@ -32,7 +32,9 @@ const AddDriver = () => {
       router.back();
     } catch (error: any) {
       console.error("Error submitting driver form:", error);
-      toast.error("Failed to add driver. Please try again.", error.message);
+      const errorMessage =
+        error?.response?.data?.message || "Failed to add driver details.";
+      toast.error(errorMessage);
     }
   };
 

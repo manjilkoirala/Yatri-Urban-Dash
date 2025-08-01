@@ -69,9 +69,11 @@ const EditOwner = () => {
       await updateOwner(id as string, data);
       toast.success("Owner updated successfully!");
       router.back();
-    } catch (err: any) {
-      toast.error("Failed to update owner");
-      console.error("Error updating owner:", err);
+    } catch (error: any) {
+      const errorMessage =
+        error?.response?.data?.message || "Failed to update owner details.";
+      toast.error(errorMessage);
+      console.error("Error updating owner:", error);
     }
   };
 

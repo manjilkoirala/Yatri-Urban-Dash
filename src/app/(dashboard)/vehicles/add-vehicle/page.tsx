@@ -31,7 +31,9 @@ const AddVehicle = () => {
       router.back();
     } catch (error: any) {
       console.error("Error submitting vehicle form:", error);
-      toast.error("Failed to add vehicle. Please try again.", error.message);
+      const errorMessage =
+        error?.response?.data?.message || "Failed to add vehicle details.";
+      toast.error(errorMessage);
     }
   };
   return (

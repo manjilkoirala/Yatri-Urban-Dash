@@ -69,9 +69,11 @@ const EditDriver = () => {
       await updateDriver(id as string, data);
       toast.success("Driver updated successfully!");
       router.back();
-    } catch (err: any) {
-      toast.error("Failed to update driver");
-      console.error("Error updating driver:", err);
+    } catch (error: any) {
+      const errorMessage =
+        error?.response?.data?.message || "Failed to update driver details.";
+      toast.error(errorMessage);
+      console.error("Error updating driver:", error);
     }
   };
 
