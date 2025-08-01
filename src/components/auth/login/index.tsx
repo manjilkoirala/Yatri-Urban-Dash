@@ -69,10 +69,10 @@ export default function LoginForm({
           className="mt-1 block w-full border rounded px-3 py-2"
         >
           <option value="">Select your role</option>
-          <option value={UserRole.passenger}>Passenger</option>
+          {/* <option value={UserRole.passenger}>Passenger</option> */}
           <option value={UserRole.driver}>Driver</option>
           <option value={UserRole.owner}>Owner</option>
-          <option value={UserRole.admin}>Admin</option>
+          {/* <option value={UserRole.admin}>Admin</option> */}
         </select>
         {errors.role && (
           <p className="text-sm text-red-500">{errors.role.message}</p>
