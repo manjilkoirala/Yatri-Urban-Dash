@@ -34,7 +34,7 @@ const ProfilePage = () => {
         ? ownerSchema
         : role === "driver"
           ? driverSchema
-          : commonSchema
+          : commonSchema,
     ),
     defaultValues: {},
   });
