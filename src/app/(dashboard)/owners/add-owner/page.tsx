@@ -11,10 +11,6 @@ import AddOwnerForm from "@/components/owners/addOwner";
 import { createOwner } from "@/lib/api/api";
 import { toast } from "sonner";
 import { useRouter } from "next/navigation";
-import { hasAccess } from "@/lib/utils/permissions/selector";
-import { Resource } from "@/lib/utils/enums/resourceEnum";
-import { Action } from "@/lib/utils/enums/actionEnum";
-import NotFound from "@/app/not-found";
 
 const AddOwner = () => {
   const router = useRouter();
@@ -39,12 +35,6 @@ const AddOwner = () => {
       toast.error("Failed to add owner. Please try again.", error.message);
     }
   };
-
-  const canCreateOwners = hasAccess(Resource.owner, Action.create);
-
-  if (!canCreateOwners) {
-    return NotFound();
-  }
 
   return (
     <HeaderWrapper title="Add Owner">

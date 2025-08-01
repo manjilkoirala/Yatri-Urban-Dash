@@ -46,7 +46,7 @@ const PolicyPage = () => {
     <HeaderWrapper
       title={"Policies"}
       buttonTitle={canCreatePolicies ? "Add Policies" : undefined}
-      link={canCreatePolicies ? "/policies/create" : undefined}
+      link={canCreatePolicies ? "/policies/add-policy" : undefined}
     >
       <PolicyComp
         policies={policies}

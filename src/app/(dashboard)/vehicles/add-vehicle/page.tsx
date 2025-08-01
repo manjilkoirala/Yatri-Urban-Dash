@@ -10,10 +10,6 @@ import { useRouter } from "next/navigation";
 import { AddVehicleInput } from "@/lib/utils/validations/vehicleSchema";
 import { createVehicle } from "@/lib/api/api";
 import { toast } from "sonner";
-import { hasAccess } from "@/lib/utils/permissions/selector";
-import { Resource } from "@/lib/utils/enums/resourceEnum";
-import { Action } from "@/lib/utils/enums/actionEnum";
-import NotFound from "@/app/not-found";
 
 const AddVehicle = () => {
   const router = useRouter();
@@ -38,12 +34,6 @@ const AddVehicle = () => {
       toast.error("Failed to add vehicle. Please try again.", error.message);
     }
   };
-
-  const canCreateVehicles = hasAccess(Resource.vehicle, Action.create);
-  if (!canCreateVehicles) {
-    return NotFound();
-  }
-
   return (
     <HeaderWrapper title="Add Vehicle">
       <AddVehicleForm

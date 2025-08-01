@@ -9,10 +9,6 @@ import HeaderWrapper from "@/components/headerWrapper";
 import AddRouteForm from "@/components/routes/addRoutes";
 import { toast } from "sonner";
 import { useRouter } from "next/navigation";
-import { hasAccess } from "@/lib/utils/permissions/selector";
-import { Resource } from "@/lib/utils/enums/resourceEnum";
-import { Action } from "@/lib/utils/enums/actionEnum";
-import NotFound from "@/app/not-found";
 
 const AddRoute = () => {
   type AddRouteInput = z.infer<typeof addRouteSchema>;
@@ -53,12 +49,6 @@ const AddRoute = () => {
       console.error("Error creating route:", err);
     }
   };
-
-  const canCreateRoutes = hasAccess(Resource.routes, Action.create);
-
-  if (!canCreateRoutes) {
-    return NotFound();
-  }
 
   return (
     <HeaderWrapper title="Add Route">

@@ -12,10 +12,6 @@ import AddDriverForm from "@/components/drivers/addDriver";
 import { useRouter } from "next/navigation";
 import { createDriver } from "@/lib/api/api";
 import { toast } from "sonner";
-import { hasAccess } from "@/lib/utils/permissions/selector";
-import { Resource } from "@/lib/utils/enums/resourceEnum";
-import { Action } from "@/lib/utils/enums/actionEnum";
-import NotFound from "@/app/not-found";
 
 const AddDriver = () => {
   const router = useRouter();
@@ -40,11 +36,6 @@ const AddDriver = () => {
     }
   };
 
-  const canCreateDrivers = hasAccess(Resource.driver, Action.create);
-
-  if (!canCreateDrivers) {
-    return NotFound();
-  }
   return (
     <HeaderWrapper title="Add Driver">
       <AddDriverForm

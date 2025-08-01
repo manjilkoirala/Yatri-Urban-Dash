@@ -1,26 +1,37 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 import { hasAccess } from "./lib/utils/permissions/selector";
+import { resourceConfig } from "./lib/utils/permissions/resourceConfig";
 import { Action } from "./lib/utils/enums/actionEnum";
-import { Resource } from "./lib/utils/enums/resourceEnum";
 
 export function middleware(request: NextRequest) {
   const token = request.cookies.get("token")?.value;
   const accessRulesCookie = request.cookies.get("accessRules")?.value;
   const { pathname } = request.nextUrl;
 
-  const resourceMap: Record<string, Resource> = {
-    owners: Resource.owner,
-    drivers: Resource.driver,
-    routes: Resource.routes,
-    vehicles: Resource.vehicle,
-    policies: Resource.accessManagement,
-    "assign-drivers": Resource.driver,
-    "assign-routes": Resource.routes,
-    "assign-vehicles": Resource.vehicle,
-  };
+  // generate route-action map dynamically
+  const resourceActionMap = Object.entries(resourceConfig).flatMap(
+    ([key, { resource }]) => [
+      { pattern: new RegExp(`^/${key}$`), resource, action: Action.read }, // list
+      {
+        pattern: new RegExp(`^/${key}/add-[a-z-]+$`),
+        resource,
+        action: Action.create,
+      }, // add
+      { pattern: new RegExp(`^/${key}/\\d+$`), resource, action: Action.read }, // details
+      {
+        pattern: new RegExp(`^/${key}/\\d+/edit$`),
+        resource,
+        action: Action.update,
+      }, // edit
+      {
+        pattern: new RegExp(`^/assign-${key}$`),
+        resource,
+        action: Action.assign,
+      }, // assign
+    ],
+  );
 
-  const protectedRoutes = Object.keys(resourceMap).map((key) => `/${key}`);
   const authRoutes = [
     "/login",
     "/forgot-password",
@@ -28,30 +39,32 @@ export function middleware(request: NextRequest) {
     "/reset-password",
   ];
 
-  const isProtectedRoute = protectedRoutes.some((route) =>
-    pathname.startsWith(route),
-  );
-  if (!token && isProtectedRoute) {
+  // Redirect unauthenticated users
+  if (!token && resourceActionMap.some((item) => item.pattern.test(pathname))) {
     return NextResponse.redirect(new URL("/login", request.url));
   }
 
+  // Redirect root path
   if (pathname === "/") {
     return NextResponse.redirect(new URL("/profile", request.url));
   }
 
-  const basePath = pathname.split("/")[1];
-  if (token && accessRulesCookie && resourceMap[basePath]) {
-    const resource = resourceMap[basePath];
-
-    console.log("resource", resource);
-
-    if (!hasAccess(resource, Action.read, accessRulesCookie)) {
-      return NextResponse.rewrite(new URL("/not-found", request.url));
+  // Check access dynamically
+  if (token && accessRulesCookie) {
+    const matched = resourceActionMap.find((item) =>
+      item.pattern.test(pathname),
+    );
+    if (matched) {
+      const { resource, action } = matched;
+      const canAccess = hasAccess(resource, action, accessRulesCookie);
+      if (!canAccess) {
+        return NextResponse.rewrite(new URL("/not-found", request.url));
+      }
     }
   }
 
-  const isAuthRoute = authRoutes.some((route) => pathname.startsWith(route));
-  if (token && isAuthRoute) {
+  // Prevent logged-in users from visiting login/forgot pages
+  if (token && authRoutes.some((route) => pathname.startsWith(route))) {
     return NextResponse.redirect(new URL("/vehicles", request.url));
   }
 

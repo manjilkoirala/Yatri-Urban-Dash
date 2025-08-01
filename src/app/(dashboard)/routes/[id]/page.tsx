@@ -3,9 +3,6 @@ import HeaderWrapper from "@/components/headerWrapper";
 import RouteDetailsPage from "@/components/routes/details";
 import { Spinner } from "@/components/spinLoader";
 import { getRouteById } from "@/lib/api/api";
-// import { Action } from "@/lib/utils/enums/actionEnum";
-// import { Resource } from "@/lib/utils/enums/resourceEnum";
-// import { hasAccess } from "@/lib/utils/permissions/selector";
 import { useParams } from "next/navigation";
 import React, { useEffect, useState } from "react";
 
@@ -14,8 +11,6 @@ const RouteDetails = () => {
   const routeId = params?.id as string;
   const [routeData, setRouteData] = useState<any>([]);
   const [loading, setLoading] = useState(true);
-
-  // const canViewRoutes = hasAccess(Resource.routes, Action.read);
 
   useEffect(() => {
     const fetchRoutes = async () => {

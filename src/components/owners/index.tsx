@@ -1,6 +1,6 @@
 import React from "react";
 import { DataTable } from "../dataTable";
-import { ownerColumns } from "./table/ownerColumn";
+import { getOwnerColumns } from "./table/ownerColumn";
 
 const OwnersComponent = ({
   owners,
@@ -12,6 +12,7 @@ const OwnersComponent = ({
   pageCount,
   setSearchQuery,
 }: any) => {
+  const ownerColumns = getOwnerColumns();
   console.log("Owners data:", owners);
   return (
     <DataTable

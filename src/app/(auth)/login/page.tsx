@@ -47,18 +47,18 @@ export default function LoginPage() {
     deny: {
       owner: {
         actions: {
-          [Action.read]: {},
-          [Action.create]: {},
+          // [Action.read]: {},
+          [Action.assign]: {},
         },
         effect: PolicyEffect.Deny,
       },
-      // accessManagement: {
-      //   actions: {
-      //     // [Action.read]: {},
-      //     // [Action.update]: {},
-      //   },
-      //   effect: PolicyEffect.Deny,
-      // },
+      vehicle: {
+        actions: {
+          [Action.create]: {},
+          [Action.update]: {},
+        },
+        effect: PolicyEffect.Deny,
+      },
     },
   };
 
