@@ -21,7 +21,7 @@ export const formatText = (input: string): string => {
 
 export const normalizeEditData = (
   policyItems: any,
-  groupedResources: ResourceGroup[]
+  groupedResources: ResourceGroup[],
 ) => {
   const selectedResources: number[] = [];
   const selectedRules: Record<number, string[]> = {};
@@ -38,7 +38,7 @@ export const normalizeEditData = (
 
     Object.keys(effectData).forEach((resourceKey) => {
       const resource = groupedResources.find(
-        (res) => res.resourceName.toLowerCase() === resourceKey.toLowerCase()
+        (res) => res.resourceName.toLowerCase() === resourceKey.toLowerCase(),
       );
 
       if (!resource) return;
@@ -51,7 +51,7 @@ export const normalizeEditData = (
       const actionsData = effectData[resourceKey].actions;
       Object.keys(actionsData).forEach((actionKey) => {
         const action = resource.actions.find(
-          (a) => a.name.toLowerCase() === actionKey.toLowerCase()
+          (a) => a.name.toLowerCase() === actionKey.toLowerCase(),
         );
         if (!action) return;
 
@@ -65,7 +65,7 @@ export const normalizeEditData = (
         const actionCondition = actionsData[actionKey].actionCondition;
         if (actionCondition) {
           const matchingCondition = action.actionCondition.find(
-            (cond) => cond.label === actionCondition.label
+            (cond) => cond.label === actionCondition.label,
           );
           if (matchingCondition) {
             if (!selectedConditions[action.id]) {
