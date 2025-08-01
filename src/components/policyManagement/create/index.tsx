@@ -33,7 +33,7 @@ const CreatePolicyForm = ({
   const { register, handleSubmit, reset } = useForm<PolicyFormValues>();
   const [selectedResources, setSelectedResources] = useState<number[]>([]);
   const [selectedRules, setSelectedRules] = useState<Record<number, string[]>>(
-    {},
+    {}
   );
   const [selectedEffects, setSelectedEffects] = useState<
     Record<number, PolicyEffect>
@@ -46,12 +46,17 @@ const CreatePolicyForm = ({
   // Initialize form (edit mode)
   useEffect(() => {
     if (policies?.items) {
-      const { selectedResources, selectedRules, selectedEffects } =
-        normalizeEditData(policies.items, groupedResources);
+      const {
+        selectedResources,
+        selectedRules,
+        selectedEffects,
+        selectedConditions,
+      } = normalizeEditData(policies.items, groupedResources);
 
       setSelectedResources(selectedResources);
       setSelectedRules(selectedRules);
       setSelectedEffects(selectedEffects);
+      setSelectedConditions(selectedConditions);
 
       reset({
         title: accessPolicy.title || "",
@@ -119,7 +124,7 @@ const CreatePolicyForm = ({
 
   const handleSelectAllRules = (
     resourceId: number,
-    actionList: ActionItem[],
+    actionList: ActionItem[]
   ) => {
     const allRuleNames = actionList.map((r) => r.name);
     const current = selectedRules[resourceId] || [];
@@ -195,13 +200,13 @@ const CreatePolicyForm = ({
       }
 
       console.log(
-        `Policy ${isCreate ? "created" : "updated"} and rules attached successfully.`,
+        `Policy ${isCreate ? "created" : "updated"} and rules attached successfully.`
       );
       router.back();
     } catch (error) {
       console.error(
         "Failed to create or update policy and attach rules:",
-        error,
+        error
       );
     }
   };
@@ -319,7 +324,7 @@ const CreatePolicyForm = ({
                                   checked={
                                     typeof cond.id === "number"
                                       ? selectedConditions[action.id]?.includes(
-                                          cond.id,
+                                          cond.id
                                         ) || false
                                       : false
                                   }

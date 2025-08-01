@@ -20,36 +20,70 @@ export const formatText = (input: string): string => {
 };
 
 export const normalizeEditData = (
-  editData: any,
-  availableResources?: ResourceGroup[],
+  policyItems: any,
+  groupedResources: ResourceGroup[]
 ) => {
-  const allow = editData?.allow || {};
-  const deny = editData?.deny || {};
-
   const selectedResources: number[] = [];
   const selectedRules: Record<number, string[]> = {};
   const selectedEffects: Record<number, PolicyEffect> = {};
+  const selectedConditions: Record<number, number[]> = {};
 
-  // Helper to process allow/deny data
-  const processEffect = (effectData: any, effectType: PolicyEffect) => {
-    Object.entries(effectData).forEach(([resourceName, resourceValue]: any) => {
-      const resource = availableResources?.find(
-        (r) => r.resourceName === resourceName,
-      );
-      if (!resource) return;
-
-      selectedResources.push(resource.resourceId);
-      selectedEffects[resource.resourceId] = effectType;
-
-      const actions = Object.keys(resourceValue.actions || {});
-      selectedRules[resource.resourceId] = actions;
-    });
+  const effectMap = {
+    allow: PolicyEffect.Allow,
+    deny: PolicyEffect.Deny,
   };
 
-  processEffect(allow, PolicyEffect.Allow);
-  processEffect(deny, PolicyEffect.Deny);
+  (Object.keys(policyItems) as ("allow" | "deny")[]).forEach((effectKey) => {
+    const effectData = policyItems[effectKey];
 
-  return { selectedResources, selectedRules, selectedEffects };
+    Object.keys(effectData).forEach((resourceKey) => {
+      const resource = groupedResources.find(
+        (res) => res.resourceName.toLowerCase() === resourceKey.toLowerCase()
+      );
+
+      if (!resource) return;
+
+      if (!selectedResources.includes(resource.resourceId)) {
+        selectedResources.push(resource.resourceId);
+      }
+      selectedEffects[resource.resourceId] = effectMap[effectKey];
+
+      const actionsData = effectData[resourceKey].actions;
+      Object.keys(actionsData).forEach((actionKey) => {
+        const action = resource.actions.find(
+          (a) => a.name.toLowerCase() === actionKey.toLowerCase()
+        );
+        if (!action) return;
+
+        // Add action to selectedRules
+        if (!selectedRules[resource.resourceId]) {
+          selectedRules[resource.resourceId] = [];
+        }
+        selectedRules[resource.resourceId].push(action.name);
+
+        // Map conditions if any
+        const actionCondition = actionsData[actionKey].actionCondition;
+        if (actionCondition) {
+          const matchingCondition = action.actionCondition.find(
+            (cond) => cond.label === actionCondition.label
+          );
+          if (matchingCondition) {
+            if (!selectedConditions[action.id]) {
+              selectedConditions[action.id] = [];
+            }
+            selectedConditions[action.id].push(matchingCondition.id ?? 0);
+          }
+        }
+      });
+    });
+  });
+
+  return {
+    selectedResources,
+    selectedRules,
+    selectedEffects,
+    selectedConditions,
+  };
 };
 
 export const groupPermissions = (items: any[]): ResourceGroup[] => {

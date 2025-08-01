@@ -52,13 +52,13 @@ export default function LoginPage() {
         },
         effect: PolicyEffect.Deny,
       },
-      accessManagement: {
-        actions: {
-          // [Action.read]: {},
-          [Action.update]: {},
-        },
-        effect: PolicyEffect.Deny,
-      },
+      // accessManagement: {
+      //   actions: {
+      //     // [Action.read]: {},
+      //     // [Action.update]: {},
+      //   },
+      //   effect: PolicyEffect.Deny,
+      // },
     },
   };
 
@@ -68,7 +68,7 @@ export default function LoginPage() {
     try {
       const response = await login(data);
 
-      // const accessRules = response?.data?.accessRules?.items;
+      const accessRules = response?.data?.accessRules?.items;
       console.log("Login response:", response.data);
 
       // Store the token if it exists in the response
@@ -78,7 +78,7 @@ export default function LoginPage() {
         });
 
         // save in cookie
-        Cookies.set("accessRules", JSON.stringify(sampleRules), {
+        Cookies.set("accessRules", JSON.stringify(accessRules), {
           expires: 7, // cookie expiry in days
           secure: true, // use HTTPS
           sameSite: "strict",
