@@ -1,59 +1,38 @@
 "use client";
 
 import { useState } from "react";
-import {
-  DropdownMenu,
-  DropdownMenuTrigger,
-  DropdownMenuContent,
-  DropdownMenuItem,
-} from "@/components/ui/dropdown-menu";
-import { ChevronDownIcon } from "lucide-react";
-import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { Owner } from "@/interfaces/owners";
-import { Vehicle } from "@/interfaces/vehicles";
-import { OwnerInfo } from "@/components/ui/owner-info";
 import { VehicleInfo } from "@/components/ui/vehicle-info";
+import { OwnerInfo } from "@/components/ui/owner-info";
 import { AssignmentStatus } from "@/components/ui/assignment-status";
 import { assignVehicles } from "@/lib/api/api";
 import { toast } from "sonner";
+import { Vehicle } from "@/interfaces/vehicles";
+import { Owner } from "@/interfaces/owners";
+import { VehicleCombobox } from "../ui/vehicle-combo-box";
+import { OwnerCombobox } from "../ui/owner-combo-box";
 
-type AssignOwnerToVehicleProps = {
-  owners: Owner[];
-  vehicles: Vehicle[];
-};
+const AssignOwnerToVehicle = () => {
+  const [selectedVehicle, setSelectedVehicle] = useState<Vehicle | null>(null);
+  const [selectedOwner, setSelectedOwner] = useState<Owner | null>(null);
 
-const AssignOwnerToVehicle = ({
-  owners,
-  vehicles,
-}: AssignOwnerToVehicleProps) => {
-  const [selectedVehicleId, setSelectedVehicleId] = useState<number>(0);
-  const [selectedOwnerId, setSelectedOwnerId] = useState<number | null>(null);
-
-  const selectedVehicle =
-    vehicles.find((v) => v.id === selectedVehicleId) || null;
-  const selectedOwner = owners.find((o) => o.id === selectedOwnerId) || null;
-
-  const handleSave = async (ownerId: number, vehicleId: number) => {
-    console.log("Saving assignment:");
-    console.log("Owner ID:", ownerId);
-    console.log("Vehicle ID:", vehicleId);
+  const handleSave = async () => {
+    if (!selectedVehicle || !selectedOwner) return;
 
     try {
       const response = await assignVehicles({
-        vehicleId: Number(vehicleId),
-        ownerId: Number(ownerId),
+        vehicleId: selectedVehicle.id,
+        ownerId: selectedOwner.id,
       });
       if (response.status === "success") {
-        toast.success("Vehicle assigned successfully!");
-        setSelectedVehicleId(0);
-        setSelectedOwnerId(null);
+        toast.success("Owner assigned to vehicle successfully!");
+        setSelectedVehicle(null);
+        setSelectedOwner(null);
       }
     } catch (error: any) {
-      console.log(error);
       const errorMessage =
         error?.response?.data?.message ||
-        "Failed to send reset code. Please try again.";
+        "Failed to assign owner. Please try again.";
       toast.error(errorMessage);
     }
   };
@@ -68,64 +47,26 @@ const AssignOwnerToVehicle = ({
               Assign Owner to Vehicle
             </h2>
 
-            {/* Vehicle Dropdown */}
+            {/* Vehicle Combobox */}
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-2">
                 Vehicle <span className="text-red-500">*</span>
               </label>
-              <DropdownMenu>
-                <DropdownMenuTrigger asChild>
-                  <Button
-                    variant="outline"
-                    className="w-full justify-between pl-2 pr-2"
-                  >
-                    {selectedVehicle
-                      ? `${selectedVehicle.chassisNumber}`
-                      : "Choose vehicle..."}
-                    <ChevronDownIcon className="ml-2 h-4 w-4 text-muted-foreground" />
-                  </Button>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent className="w-full">
-                  {vehicles.map((vehicle) => (
-                    <DropdownMenuItem
-                      key={vehicle.id}
-                      onSelect={() => setSelectedVehicleId(vehicle.id)}
-                    >
-                      {vehicle.chassisNumber}
-                    </DropdownMenuItem>
-                  ))}
-                </DropdownMenuContent>
-              </DropdownMenu>
+              <VehicleCombobox
+                selectedVehicle={selectedVehicle}
+                setSelectedVehicle={setSelectedVehicle}
+              />
             </div>
 
-            {/* Owner Dropdown */}
+            {/* Owner Combobox */}
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-2">
                 Owner <span className="text-red-500">*</span>
               </label>
-              <DropdownMenu>
-                <DropdownMenuTrigger asChild>
-                  <Button
-                    variant="outline"
-                    className="w-full justify-between pl-2 pr-2"
-                  >
-                    {selectedOwner
-                      ? `${selectedOwner.firstName} ${selectedOwner.lastName}`
-                      : "Select owner..."}
-                    <ChevronDownIcon className="ml-2 h-4 w-4 text-muted-foreground" />
-                  </Button>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent className="w-full max-h-60 overflow-y-auto">
-                  {owners.map((owner) => (
-                    <DropdownMenuItem
-                      key={owner.id}
-                      onSelect={() => setSelectedOwnerId(owner.id)}
-                    >
-                      {owner.firstName} {owner.lastName}
-                    </DropdownMenuItem>
-                  ))}
-                </DropdownMenuContent>
-              </DropdownMenu>
+              <OwnerCombobox
+                selectedOwner={selectedOwner}
+                setSelectedOwner={setSelectedOwner}
+              />
             </div>
 
             {/* Assignment Status */}
