@@ -19,6 +19,7 @@ const EditOwner = () => {
   const { id } = useParams();
   const router = useRouter();
   const [loading, setLoading] = useState(true);
+  const [fetchError, setFetchError] = useState(false); // <- for handling invalid ID or fetch failure
 
   const {
     register,
@@ -43,6 +44,11 @@ const EditOwner = () => {
         const response = await getOwnerById(id as string);
         const data = response.data;
 
+        if (!data || !data.firstName || !data.email) {
+          setFetchError(true);
+          return;
+        }
+
         reset({
           firstName: data.firstName,
           lastName: data.lastName,
@@ -54,6 +60,7 @@ const EditOwner = () => {
 
         setLoading(false);
       } catch (err) {
+        setFetchError(true);
         toast.error("Failed to load owner");
         console.error("Error fetching owner:", err);
       }
@@ -61,6 +68,8 @@ const EditOwner = () => {
 
     if (id) {
       fetchOwner();
+    } else {
+      setFetchError(true);
     }
   }, [id, reset]);
 
@@ -74,6 +83,14 @@ const EditOwner = () => {
       console.error("Error updating owner:", err);
     }
   };
+
+  if (fetchError) {
+    return (
+      <div className="p-4 text-red-500 text-sm">
+        Owner not found or invalid ID provided.
+      </div>
+    );
+  }
 
   if (loading) {
     return <p className="p-4 text-sm">Loading owner data...</p>;
