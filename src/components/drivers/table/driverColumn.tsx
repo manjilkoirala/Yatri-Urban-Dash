@@ -2,7 +2,7 @@
 
 import { ColumnDef } from "@tanstack/react-table";
 import Link from "next/link";
-import { Eye } from "lucide-react";
+import { Eye, Pencil } from "lucide-react";
 
 export type Driver = {
   id: number;
@@ -55,6 +55,20 @@ export const driverColumns: ColumnDef<Driver>[] = [
         <Link href={`/drivers/${id}?name=${firstName}`}>
           <button className="flex items-center gap-1 hover:text-blue-600 transition-colors">
             <Eye size={16} /> View
+          </button>
+        </Link>
+      );
+    },
+  },
+  {
+    id: "edit",
+    header: "Edit",
+    cell: ({ row }) => {
+      const driver = row.original;
+      return (
+        <Link href={`/drivers/${driver.id}/edit`}>
+          <button className="flex items-center gap-1 text-sm hover:text-blue-600 transition-colors">
+            <Pencil size={16} /> Edit
           </button>
         </Link>
       );

@@ -9,6 +9,7 @@ export default function AddDriverForm({
   handleSubmit,
   errors,
   isSubmitting,
+  isEditMode = false,
 }: any) {
   return (
     <Card className="w-full bg-white shadow-md">
@@ -101,7 +102,13 @@ export default function AddDriverForm({
 
         <CardFooter>
           <Button type="submit" disabled={isSubmitting}>
-            {isSubmitting ? "Adding..." : "Add Driver"}
+            {isSubmitting
+              ? isEditMode
+                ? "Updating..."
+                : "Adding..."
+              : isEditMode
+                ? "Update Driver"
+                : "Add Driver"}
           </Button>
         </CardFooter>
       </form>
