@@ -2,7 +2,7 @@
 
 import { ColumnDef } from "@tanstack/react-table";
 import Link from "next/link";
-import { Eye } from "lucide-react";
+import { Eye, Pencil } from "lucide-react";
 
 export type Vehicle = {
   id: number;
@@ -58,6 +58,20 @@ export const vehicleColumns: ColumnDef<Vehicle>[] = [
         <Link href={`/vehicles/${id}`}>
           <button className="flex items-center gap-1 hover:text-blue-600 transition-colors">
             <Eye size={16} /> View
+          </button>
+        </Link>
+      );
+    },
+  },
+  {
+    id: "edit",
+    header: "Edit",
+    cell: ({ row }) => {
+      const vehicle = row.original;
+      return (
+        <Link href={`/vehicles/${vehicle.id}/edit`}>
+          <button className="flex items-center gap-1 text-sm hover:text-blue-600 transition-colors">
+            <Pencil size={16} /> Edit
           </button>
         </Link>
       );

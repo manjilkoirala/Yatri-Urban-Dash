@@ -28,6 +28,14 @@ export default function RouteDetailsPage({ route }: { route: RouteData }) {
       minute: "2-digit",
     });
 
+  if (!route || !route.stops || !route.fares) {
+    return (
+      <div className="text-center text-muted-foreground mt-8">
+        Unable to load route details.
+      </div>
+    );
+  }
+
   return (
     <div className="container mx-auto ">
       {/* Header */}

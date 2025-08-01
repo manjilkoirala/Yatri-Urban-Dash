@@ -346,3 +346,50 @@ export const updateUserDetails = async ({ data, role }: any) => {
     throw error; // Re-throw the error for further handling
   }
 };
+
+//update route
+export const updateRoute = async (routeId: string, data: AddRouteInput) => {
+  try {
+    const response = await apiClient.patch(`/route/${routeId}`, data);
+    return response.data;
+  } catch (error) {
+    console.error("Error updating route:", error);
+    throw error; // Re-throw the error for further handling
+  }
+};
+
+//update driver
+export const updateDriver = async (driverId: string, data: AddDriverInput) => {
+  try {
+    const response = await apiClient.patch(`/driver/${driverId}`, data);
+    return response.data;
+  } catch (error) {
+    console.error("Error updating driver:", error);
+    throw error; // Re-throw the error for further handling
+  }
+};
+
+//update owner
+export const updateOwner = async (ownerId: string, data: AddOwnerInput) => {
+  try {
+    const response = await apiClient.patch(`/owner/${ownerId}`, data);
+    return response.data;
+  } catch (error) {
+    console.error("Error updating owner:", error);
+    throw error; // Re-throw the error for further handling
+  }
+};
+
+//update vehicle
+export const updateVehicle = async (
+  vehicleId: string,
+  data: AddVehicleInput,
+) => {
+  try {
+    const response = await apiClient.patch(`/vehicle/${vehicleId}`, data);
+    return response.data;
+  } catch (error) {
+    console.error("Error updating vehicle:", error);
+    throw error; // Re-throw the error for further handling
+  }
+};
