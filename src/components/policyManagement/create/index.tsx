@@ -10,11 +10,7 @@ import {
   updatePolicy,
 } from "@/lib/api/api";
 import { formatText, normalizeEditData } from "@/lib/utils";
-import {
-  ActionItem,
-  PolicyFormValues,
-  ResourceGroup,
-} from "@/interfaces/policies";
+import { PolicyFormValues, ResourceGroup } from "@/interfaces/policies";
 import { useParams, useRouter } from "next/navigation";
 
 type CreatePolicyFormProps = {
@@ -120,19 +116,6 @@ const CreatePolicyForm = ({
       setSelectedResources(allIds);
       setSelectedRules(newRuleMap);
     }
-  };
-
-  const handleSelectAllRules = (
-    resourceId: number,
-    actionList: ActionItem[],
-  ) => {
-    const allRuleNames = actionList.map((r) => r.name);
-    const current = selectedRules[resourceId] || [];
-    const isAllSelected = allRuleNames.every((r) => current.includes(r));
-    setSelectedRules((prev) => ({
-      ...prev,
-      [resourceId]: isAllSelected ? [] : [...allRuleNames],
-    }));
   };
 
   const params = useParams();
@@ -273,26 +256,6 @@ const CreatePolicyForm = ({
 
               {selectedResources.includes(res.resourceId) && (
                 <div className="ml-4">
-                  <div className="mb-1">
-                    <input
-                      type="checkbox"
-                      id={`select-all-${res.resourceId}`}
-                      checked={
-                        (selectedRules[res.resourceId] || []).length ===
-                        res.actions.length
-                      }
-                      onChange={() =>
-                        handleSelectAllRules(res.resourceId, res.actions)
-                      }
-                    />
-                    <label
-                      htmlFor={`select-all-${res.resourceId}`}
-                      className="ml-2 text-h9"
-                    >
-                      Select All Rules
-                    </label>
-                  </div>
-
                   <div className="flex flex-col gap-3 mt-2">
                     {res.actions.map((action) => (
                       <div key={action.id}>

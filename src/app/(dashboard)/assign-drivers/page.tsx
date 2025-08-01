@@ -2,7 +2,7 @@
 
 import AssignDriverToVehicle from "@/components/assignDrivers";
 import HeaderWrapper from "@/components/headerWrapper";
-import { Owner } from "@/interfaces/owners";
+import { Driver } from "@/interfaces/drivers";
 import { Vehicle } from "@/interfaces/vehicles";
 import { getDrivers, getVehicles } from "@/lib/api/api";
 
@@ -10,7 +10,7 @@ import { useEffect, useState } from "react";
 
 const AssignDriversPage = () => {
   const [vehicles, setVehicles] = useState<Vehicle[]>([]);
-  const [drivers, setDrivers] = useState<Owner[]>([]);
+  const [drivers, setDrivers] = useState<Driver[]>([]);
 
   useEffect(() => {
     const fetchData = async () => {
