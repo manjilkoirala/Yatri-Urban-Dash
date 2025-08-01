@@ -210,7 +210,7 @@ export const getRouteById = async (routeId: string) => {
 // /access-rules/resources/actions
 export const getResourcesActions = async () => {
   try {
-    const response = await apiClient.get(`/access-control/resources/actions`);
+    const response = await apiClient.get(`/access-rules/resources/actions`);
     return response.data;
   } catch (error) {
     console.error("Error fetching owners:", error);
@@ -269,10 +269,127 @@ export const getPolicies = async (
   params: Record<string, string | number | undefined> = {},
 ) => {
   try {
-    const response = await apiClient.get("/access-control", params);
+    const response = await apiClient.get("/access-policy", params);
     return response.data;
   } catch (error) {
     console.error("Error fetching drivers:", error);
+    throw error; // Re-throw the error for further handling
+  }
+};
+
+// get acces policy by id access-policy/1
+export const getAccessPolicyById = async (policyId: string) => {
+  try {
+    const response = await apiClient.get(`/access-policy/${policyId}`);
+    return response.data;
+  } catch (error) {
+    console.error("Error fetching vehicle:", error);
+    throw error; // Re-throw the error for further handling
+  }
+};
+
+//get policy by id
+export const getPolicyById = async (policyId: string) => {
+  try {
+    const response = await apiClient.get(`/access-policy/rules/${policyId}`);
+    return response.data;
+  } catch (error) {
+    console.error("Error fetching vehicle:", error);
+    throw error; // Re-throw the error for further handling
+  }
+};
+
+// update policy. access-policy/122
+export const updatePolicy = async (
+  policyId: string,
+  data: PolicyFormValues,
+) => {
+  try {
+    const response = await apiClient.patch(`access-policy/${policyId}`, data);
+    return response.data;
+  } catch (error) {
+    console.error("Error assigning route:", error);
+    throw error; // Re-throw the error for further handling
+  }
+};
+
+// patch rules to policy. access-rules/234
+export const patchPolicyRules = async (policyId: string, data: any) => {
+  try {
+    const response = await apiClient.patch(`access-rules/${policyId}`, data);
+    return response.data;
+  } catch (error) {
+    console.error("Error assigning route:", error);
+    throw error; // Re-throw the error for further handling
+  }
+};
+
+// get user details
+export const getUserDetails = async () => {
+  try {
+    const response = await apiClient.get("/auth/me");
+    console.log("User Details:", response.data);
+    return response.data;
+  } catch (error) {
+    console.error("Error fetching user details:", error);
+    throw error; // Re-throw the error for further handling
+  }
+};
+
+//update user details
+export const updateUserDetails = async ({ data, role }: any) => {
+  try {
+    const response = await apiClient.patch(`/${role}/self-update`, data);
+    return response.data;
+  } catch (error) {
+    console.error("Error updating user details:", error);
+    throw error; // Re-throw the error for further handling
+  }
+};
+
+//update route
+export const updateRoute = async (routeId: string, data: AddRouteInput) => {
+  try {
+    const response = await apiClient.patch(`/route/${routeId}`, data);
+    return response.data;
+  } catch (error) {
+    console.error("Error updating route:", error);
+    throw error; // Re-throw the error for further handling
+  }
+};
+
+//update driver
+export const updateDriver = async (driverId: string, data: AddDriverInput) => {
+  try {
+    const response = await apiClient.patch(`/driver/${driverId}`, data);
+    return response.data;
+  } catch (error) {
+    console.error("Error updating driver:", error);
+    throw error; // Re-throw the error for further handling
+  }
+};
+
+//update owner
+export const updateOwner = async (ownerId: string, data: AddOwnerInput) => {
+  try {
+    const response = await apiClient.patch(`/owner/${ownerId}`, data);
+    return response.data;
+  } catch (error) {
+    console.error("Error updating owner:", error);
+    throw error; // Re-throw the error for further handling
+  }
+};
+
+//update vehicle
+export const updateVehicle = async (
+  vehicleId: string,
+  data: AddVehicleInput,
+) => {
+  try {
+    const response = await apiClient.patch(`/vehicle/${vehicleId}`, data);
+    return response.data;
+  } catch (error) {
+    console.error("Error updating vehicle:", error);
     throw error; // Re-throw the error for further handling
   }
 };

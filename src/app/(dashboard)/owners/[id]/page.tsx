@@ -4,12 +4,8 @@ import HeaderWrapper from "@/components/headerWrapper";
 import DetailsComponent from "@/components/owners/details";
 import { Spinner } from "@/components/spinLoader";
 import { getOwnerById } from "@/lib/api/api";
-import { Action } from "@/lib/utils/enums/actionEnum";
-import { Resource } from "@/lib/utils/enums/resourceEnum";
-import { hasAccess, selectAccessRules } from "@/lib/utils/permissions/selector";
-import { notFound, useParams } from "next/navigation";
+import { useParams } from "next/navigation";
 import React, { useEffect, useState } from "react";
-import { useSelector } from "react-redux";
 
 const OwnerDetails = () => {
   const params = useParams();
@@ -18,35 +14,26 @@ const OwnerDetails = () => {
   const [ownerData, setOwnerData] = useState<any | null>(null);
   const [loading, setLoading] = useState<boolean>(true);
 
-  const accessRules = useSelector(selectAccessRules);
-  const canViewOwners = hasAccess(accessRules, Resource.owner, Action.read);
-
   useEffect(() => {
     if (!ownerId) return;
 
     const fetchOwnerLists = async () => {
       setLoading(true);
-      if (canViewOwners) {
-        try {
-          const response = await getOwnerById(ownerId);
-          console.log("res", response);
+      try {
+        const response = await getOwnerById(ownerId);
+        console.log("res", response);
 
-          setOwnerData(response?.data);
-        } catch (err) {
-          console.error(err);
-        } finally {
-          setLoading(false);
-        }
+        setOwnerData(response?.data);
+      } catch (err) {
+        console.error(err);
+      } finally {
+        setLoading(false);
       }
       return setLoading(false);
     };
 
     fetchOwnerLists();
-  }, [ownerId, canViewOwners]);
-
-  if (!canViewOwners) {
-    return notFound();
-  }
+  }, [ownerId]);
 
   if (loading) {
     return (

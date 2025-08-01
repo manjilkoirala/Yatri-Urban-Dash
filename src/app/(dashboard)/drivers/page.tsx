@@ -4,12 +4,10 @@ import DriversComponent from "@/components/drivers";
 import { useEffect, useState } from "react";
 import { getDrivers } from "@/lib/api/api";
 import { Spinner } from "@/components/spinLoader";
-import { useSelector } from "react-redux";
-import { hasAccess, selectAccessRules } from "@/lib/utils/permissions/selector";
+import { hasAccess } from "@/lib/utils/permissions/selector";
 import { Resource } from "@/lib/utils/enums/resourceEnum";
 import { Action } from "@/lib/utils/enums/actionEnum";
 import { usePagination } from "@/hooks/custom-pagination";
-import NotFound from "@/app/not-found";
 
 const Drivers = () => {
   const {
@@ -24,29 +22,17 @@ const Drivers = () => {
     handlePageSizeChange,
   } = usePagination();
 
-  const accessRules = useSelector(selectAccessRules);
-  const canViewDrivers = hasAccess(accessRules, Resource.driver, Action.read);
-  const canCreateDrivers = hasAccess(
-    accessRules,
-    Resource.driver,
-    Action.create,
-  );
+  const canCreateDrivers = hasAccess(Resource.driver, Action.create);
 
   const [searchQuery, setSearchQuery] = useState("");
 
   useEffect(() => {
     const fetchVehicles = async () => {
-      if (canViewDrivers) {
-        await fetchData(getDrivers, { q: searchQuery });
-      }
+      await fetchData(getDrivers, { q: searchQuery });
     };
 
     fetchVehicles();
-  }, [fetchData, canViewDrivers, searchQuery]);
-
-  if (!canViewDrivers) {
-    return NotFound();
-  }
+  }, [fetchData, searchQuery]);
 
   if (isLoading) {
     return (

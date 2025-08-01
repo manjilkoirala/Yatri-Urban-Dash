@@ -8,6 +8,7 @@ export default function AddOwnerForm({
   handleSubmit,
   errors,
   isSubmitting,
+  isEditMode = false,
 }: any) {
   return (
     <Card className="w-full bg-white shadow-md">
@@ -136,7 +137,13 @@ export default function AddOwnerForm({
 
         <CardFooter>
           <Button type="submit" disabled={isSubmitting}>
-            {isSubmitting ? "Adding..." : "Add Owner"}
+            {isSubmitting
+              ? isEditMode
+                ? "Updating..."
+                : "Adding..."
+              : isEditMode
+                ? "Update Owner"
+                : "Add Owner"}
           </Button>
         </CardFooter>
       </form>

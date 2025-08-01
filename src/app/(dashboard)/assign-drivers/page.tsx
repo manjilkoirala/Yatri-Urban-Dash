@@ -2,52 +2,35 @@
 
 import AssignDriverToVehicle from "@/components/assignDrivers";
 import HeaderWrapper from "@/components/headerWrapper";
-import { Owner } from "@/interfaces/owners";
+import { Driver } from "@/interfaces/drivers";
 import { Vehicle } from "@/interfaces/vehicles";
 import { getDrivers, getVehicles } from "@/lib/api/api";
-import { Action } from "@/lib/utils/enums/actionEnum";
-import { Resource } from "@/lib/utils/enums/resourceEnum";
-import { hasAccess, selectAccessRules } from "@/lib/utils/permissions/selector";
-import { notFound } from "next/navigation";
+
 import { useEffect, useState } from "react";
-import { useSelector } from "react-redux";
 
 const AssignDriversPage = () => {
   const [vehicles, setVehicles] = useState<Vehicle[]>([]);
-  const [drivers, setDrivers] = useState<Owner[]>([]);
-
-  const accessRules = useSelector(selectAccessRules);
-  const canAssignDrivers = hasAccess(
-    accessRules,
-    Resource.driver,
-    Action.assign,
-  );
+  const [drivers, setDrivers] = useState<Driver[]>([]);
 
   useEffect(() => {
     const fetchData = async () => {
-      if (canAssignDrivers) {
-        try {
-          const [driverRes, vehicleRes] = await Promise.all([
-            getDrivers(),
-            getVehicles(),
-          ]);
+      try {
+        const [driverRes, vehicleRes] = await Promise.all([
+          getDrivers(),
+          getVehicles(),
+        ]);
 
-          setDrivers(driverRes?.data?.items ?? []);
-          setVehicles(vehicleRes?.data?.items ?? []);
-        } catch (error) {
-          setDrivers([]);
-          setVehicles([]);
-          console.error("Failed to fetch drivers or vehicles:", error);
-        }
+        setDrivers(driverRes?.data?.items ?? []);
+        setVehicles(vehicleRes?.data?.items ?? []);
+      } catch (error) {
+        setDrivers([]);
+        setVehicles([]);
+        console.error("Failed to fetch drivers or vehicles:", error);
       }
     };
 
     fetchData();
-  }, [canAssignDrivers]);
-
-  if (!canAssignDrivers) {
-    return notFound();
-  }
+  }, []);
 
   return (
     <HeaderWrapper title="Driver Assignment">

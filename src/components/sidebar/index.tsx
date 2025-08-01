@@ -20,7 +20,7 @@ import {
 } from "@/components/ui/sidebar";
 import { Action } from "@/lib/utils/enums/actionEnum";
 import { Resource } from "@/lib/utils/enums/resourceEnum";
-import { hasAccess, selectAccessRules } from "@/lib/utils/permissions/selector";
+import { hasAccess } from "@/lib/utils/permissions/selector";
 
 import {
   Car,
@@ -38,7 +38,6 @@ import {
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useSelector } from "react-redux";
 
 const baseRoutes = [
   {
@@ -84,21 +83,21 @@ const baseRoutes = [
         url: "/assign-drivers",
         icon: <UserPlus size={16} />,
         resourceKey: Resource.driver,
-        actions: Action.assign,
+        action: Action.assign,
       },
       {
         title: "Assign Routes",
         url: "/assign-routes",
         icon: <MapPin size={16} />,
         resourceKey: Resource.routes,
-        actions: Action.assign,
+        action: Action.assign,
       },
       {
         title: "Assign Vehicles",
         url: "/assign-vehicles",
         icon: <CarFront size={16} />,
         resourceKey: Resource.vehicle,
-        actions: Action.assign,
+        action: Action.assign,
       },
     ],
   },
@@ -115,8 +114,6 @@ const baseRoutes = [
 export function AppSidebar() {
   const { open, isMobile } = useSidebar();
   const pathname = usePathname();
-
-  const accessRules = useSelector(selectAccessRules);
 
   const isRouteActive = (route: any) => {
     if (route.url && pathname.startsWith(route.url)) return true;
@@ -135,7 +132,7 @@ export function AppSidebar() {
     }
 
     console.log("route.resourckey", route.resourceKey);
-    const isVisible = hasAccess(accessRules, route.resourceKey, Action.read);
+    const isVisible = hasAccess(route.resourceKey, Action.read);
     if (!isVisible) {
       return;
     }
@@ -146,7 +143,7 @@ export function AppSidebar() {
       const isActive = isRouteActive(route);
       // check access for nested children
       const visibleChildren = route.children.filter((child: any) =>
-        hasAccess(accessRules, child.resourceKey, child.action ?? Action.read),
+        hasAccess(child.resourceKey, child.action ?? Action.read),
       );
       return (
         <SidebarMenu key={index}>

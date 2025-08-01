@@ -1,6 +1,6 @@
 import React from "react";
 import { DataTable } from "../dataTable";
-import { vehicleColumns } from "./table/vehicleColumn";
+import { getVehicleColumns } from "./table/vehicleColumn";
 
 const VehiclesComponent = ({
   vehicles,
@@ -12,6 +12,7 @@ const VehiclesComponent = ({
   totalItems,
   setSearchQuery,
 }: any) => {
+  const vehicleColumns = getVehicleColumns();
   return (
     <div>
       <DataTable

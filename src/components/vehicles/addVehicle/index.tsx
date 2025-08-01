@@ -7,6 +7,7 @@ export default function AddVehicleForm({
   handleSubmit,
   errors,
   isSubmitting,
+  isEditMode = false,
 }: any) {
   return (
     <Card className="w-full bg-white shadow-md">
@@ -51,7 +52,13 @@ export default function AddVehicleForm({
 
         <CardFooter>
           <Button type="submit" disabled={isSubmitting} className="w-fit">
-            {isSubmitting ? "Adding..." : "Add Vehicle"}
+            {isSubmitting
+              ? isEditMode
+                ? "Updating..."
+                : "Adding..."
+              : isEditMode
+                ? "Update Vehicle"
+                : "Add Vehicle"}
           </Button>
         </CardFooter>
       </form>

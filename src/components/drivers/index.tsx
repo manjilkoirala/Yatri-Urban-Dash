@@ -1,6 +1,6 @@
 import React from "react";
 import { DataTable } from "../dataTable";
-import { driverColumns } from "./table/driverColumn";
+import { getDriverColumns } from "./table/driverColumn";
 
 const DriversComponent = ({
   driver,
@@ -12,6 +12,7 @@ const DriversComponent = ({
   pageCount,
   setSearchQuery,
 }: any) => {
+  const driverColumns = getDriverColumns();
   console.log("Drivers data:", driver);
   return (
     <DataTable

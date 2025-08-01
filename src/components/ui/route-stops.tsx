@@ -27,11 +27,13 @@ export function RouteStops({ stops }: { stops: Stop[] }) {
           <MapPin className="w-5 h-5" />
           Route Stops
         </CardTitle>
-        <CardDescription>{stops.length} stops along this route</CardDescription>
+        <CardDescription>
+          {stops?.length} stops along this route
+        </CardDescription>
       </CardHeader>
       <CardContent>
         <div className="space-y-4">
-          {stops.map((stop, index) => {
+          {stops?.map((stop, index) => {
             const { lat, lng } = parseGPS(stop.gps);
             return (
               <div

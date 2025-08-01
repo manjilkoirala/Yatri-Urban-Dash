@@ -4,12 +4,8 @@ import DriverVehicleList from "@/components/drivers/details";
 import HeaderWrapper from "@/components/headerWrapper";
 import { Spinner } from "@/components/spinLoader";
 import { getDriverById } from "@/lib/api/api";
-import { Action } from "@/lib/utils/enums/actionEnum";
-import { Resource } from "@/lib/utils/enums/resourceEnum";
-import { hasAccess, selectAccessRules } from "@/lib/utils/permissions/selector";
-import { notFound, useParams } from "next/navigation";
+import { useParams } from "next/navigation";
 import React, { useEffect, useState } from "react";
-import { useSelector } from "react-redux";
 
 const DriverDetails = () => {
   const params = useParams();
@@ -18,34 +14,26 @@ const DriverDetails = () => {
   const [driverData, setDriverData] = useState<any | null>(null);
   const [loading, setLoading] = useState<boolean>(true);
 
-  const accessRules = useSelector(selectAccessRules);
-  const canViewDrivers = hasAccess(accessRules, Resource.driver, Action.read);
-
   useEffect(() => {
     if (!driverId) return;
 
     const fetchDriverLists = async () => {
       setLoading(true);
-      if (canViewDrivers) {
-        try {
-          const response = await getDriverById(driverId);
-          console.log("res", response);
-          setDriverData(response?.data);
-        } catch (err) {
-          console.error(err);
-        } finally {
-          setLoading(false);
-        }
+      try {
+        const response = await getDriverById(driverId);
+        console.log("res", response);
+        setDriverData(response?.data);
+      } catch (err) {
+        console.error(err);
+      } finally {
+        setLoading(false);
       }
       return setLoading(false);
     };
 
     fetchDriverLists();
-  }, [driverId, canViewDrivers]);
+  }, [driverId]);
 
-  if (!canViewDrivers) {
-    return notFound();
-  }
   if (loading) {
     return (
       <div className="flex justify-center items-center mt-4">

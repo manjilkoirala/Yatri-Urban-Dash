@@ -10,16 +10,16 @@ import {
 import { ChevronDownIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { Owner } from "@/interfaces/owners";
 import { Vehicle } from "@/interfaces/vehicles";
 import { AssignmentStatus } from "@/components/ui/assignment-status";
-import { OwnerInfo } from "@/components/ui/owner-info";
 import { VehicleInfo } from "@/components/ui/vehicle-info";
 import { assignDrivers } from "@/lib/api/api";
 import { toast } from "sonner";
+import { DriverInfo } from "../ui/driver-info";
+import { Driver } from "@/interfaces/drivers";
 
 type Props = {
-  drivers: Owner[];
+  drivers: Driver[];
   vehicles: Vehicle[];
 };
 
@@ -154,7 +154,7 @@ const AssignDriverToVehicle = ({ drivers, vehicles }: Props) => {
             <hr className="border-t border-gray-200" />
 
             {selectedDriver ? (
-              <OwnerInfo owner={selectedDriver} title="Driver" />
+              <DriverInfo driver={selectedDriver} title="Driver" />
             ) : (
               <p className="text-center text-muted-foreground">
                 No driver selected

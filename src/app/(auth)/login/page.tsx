@@ -45,20 +45,20 @@ export default function LoginPage() {
       },
     },
     deny: {
-      // routes: {
-      //   actions: {
-      //     [Action.read]: {},
-      //     [Action.create]: {},
-      //   },
-      //   effect: PolicyEffect.Deny,
-      // },
-      // vehicle: {
-      //   actions: {
-      //     [Action.read]: {},
-      //     [Action.assign]: {},
-      //   },
-      //   effect: PolicyEffect.Deny,
-      // },
+      owner: {
+        actions: {
+          // [Action.read]: {},
+          [Action.assign]: {},
+        },
+        effect: PolicyEffect.Deny,
+      },
+      vehicle: {
+        actions: {
+          [Action.create]: {},
+          [Action.update]: {},
+        },
+        effect: PolicyEffect.Deny,
+      },
     },
   };
 
@@ -67,18 +67,27 @@ export default function LoginPage() {
   const handleLogin = async (data: LoginSchemaType) => {
     try {
       const response = await login(data);
-      console.log("Login response:", response.data.accessToken);
+
+      const accessRules = response?.data?.accessRules?.items;
+      console.log("Login response:", response.data);
 
       // Store the token if it exists in the response
       if (response?.data?.accessToken) {
         Cookies.set("token", response?.data?.accessToken, {
           expires: 7, // Set cookie to expire in 7 days
         });
+
+        // save in cookie
+        Cookies.set("accessRules", JSON.stringify(accessRules), {
+          expires: 7, // cookie expiry in days
+          secure: true, // use HTTPS
+          sameSite: "strict",
+        });
       }
 
       toast.success("Login successful!");
 
-      dispatch(setAccessRules(sampleRules));
+      dispatch(setAccessRules(response?.data?.accessRules?.items));
 
       // Redirect to dashboard or home page
       router.push("/vehicles");

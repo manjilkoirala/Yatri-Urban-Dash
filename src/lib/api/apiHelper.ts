@@ -1,5 +1,6 @@
 import axios, { AxiosResponse } from "axios";
 import Cookies from "js-cookie";
+import { logout } from "../utils/logout";
 
 // Retrieve token from Cookies
 export function getToken() {
@@ -42,7 +43,8 @@ instance.interceptors.response.use(
   (error: any) => {
     if (error.response && error.response.status === 401) {
       // If 401 Unauthorized, log the user out
-      removeToken();
+      // removeToken();
+      logout();
       if (window.location.pathname !== "/login") {
         window.location.href = "/login"; // Redirect to login page
       } // Redirect to login page

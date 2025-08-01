@@ -1,6 +1,6 @@
 import React from "react";
 import { DataTable } from "../dataTable";
-import { routeColumns } from "./table/routeColumn";
+import { getRouteColumns } from "./table/routeColumn";
 
 const RoutesComponent = ({
   routes,
@@ -26,6 +26,8 @@ const RoutesComponent = ({
       createdAt: route.createdAt,
     };
   });
+
+  const routeColumns = getRouteColumns();
 
   return (
     <DataTable

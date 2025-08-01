@@ -8,5 +8,5 @@ export interface Driver {
   phoneNumber: string;
   licenseNumber: string;
   createdAt: string;
-  vehicles?: Vehicle[];
+  vehicle?: Vehicle | null;
 }
