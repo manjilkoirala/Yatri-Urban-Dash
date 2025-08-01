@@ -1,35 +1,20 @@
 "use client";
 
 import { useState } from "react";
-import {
-  DropdownMenu,
-  DropdownMenuTrigger,
-  DropdownMenuContent,
-  DropdownMenuItem,
-} from "@/components/ui/dropdown-menu";
-import { ChevronDownIcon } from "lucide-react";
-import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { Vehicle } from "@/interfaces/vehicles";
 import { AssignmentStatus } from "@/components/ui/assignment-status";
 import { VehicleInfo } from "@/components/ui/vehicle-info";
+import { DriverInfo } from "../ui/driver-info";
 import { assignDrivers } from "@/lib/api/api";
 import { toast } from "sonner";
-import { DriverInfo } from "../ui/driver-info";
 import { Driver } from "@/interfaces/drivers";
+import { Vehicle } from "@/interfaces/vehicles";
+import { VehicleCombobox } from "../ui/vehicle-combo-box";
+import { DriverCombobox } from "../ui/driver-combo-box";
 
-type Props = {
-  drivers: Driver[];
-  vehicles: Vehicle[];
-};
-
-const AssignDriverToVehicle = ({ drivers, vehicles }: Props) => {
-  const [selectedDriverId, setSelectedDriverId] = useState<number>(0);
-  const [selectedVehicleId, setSelectedVehicleId] = useState<number>(0);
-
-  const selectedDriver = drivers.find((d) => d.id === selectedDriverId) || null;
-  const selectedVehicle =
-    vehicles.find((v) => v.id === selectedVehicleId) || null;
+const AssignDriverToVehicle = () => {
+  const [selectedDriver, setSelectedDriver] = useState<Driver | null>(null);
+  const [selectedVehicle, setSelectedVehicle] = useState<Vehicle | null>(null);
 
   const handleAssignDriver = async () => {
     if (selectedDriver && selectedVehicle) {
@@ -40,8 +25,8 @@ const AssignDriverToVehicle = ({ drivers, vehicles }: Props) => {
         });
         if (response.status === "success") {
           toast.success("Vehicle assigned successfully!");
-          setSelectedVehicleId(0);
-          setSelectedDriverId(0);
+          setSelectedVehicle(null);
+          setSelectedDriver(null);
         } else {
           toast.error("Failed to assign vehicle.", response.message);
         }
@@ -64,64 +49,26 @@ const AssignDriverToVehicle = ({ drivers, vehicles }: Props) => {
               Assign Driver to Vehicle
             </h2>
 
-            {/* Vehicle Dropdown */}
+            {/* Vehicle Combobox */}
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-2">
                 Vehicle <span className="text-red-500">*</span>
               </label>
-              <DropdownMenu>
-                <DropdownMenuTrigger asChild>
-                  <Button
-                    variant="outline"
-                    className="w-full justify-between pl-2 pr-2"
-                  >
-                    {selectedVehicle
-                      ? `${selectedVehicle.chassisNumber}`
-                      : "Choose vehicle..."}
-                    <ChevronDownIcon className="ml-2 h-4 w-4 text-muted-foreground" />
-                  </Button>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent className="w-full">
-                  {vehicles.map((vehicle) => (
-                    <DropdownMenuItem
-                      key={vehicle.id}
-                      onSelect={() => setSelectedVehicleId(vehicle.id)}
-                    >
-                      {`${vehicle.chassisNumber}`}
-                    </DropdownMenuItem>
-                  ))}
-                </DropdownMenuContent>
-              </DropdownMenu>
+              <VehicleCombobox
+                selectedVehicle={selectedVehicle}
+                setSelectedVehicle={setSelectedVehicle}
+              />
             </div>
 
-            {/* Driver Dropdown */}
+            {/* Driver Combobox */}
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-2">
                 Driver <span className="text-red-500">*</span>
               </label>
-              <DropdownMenu>
-                <DropdownMenuTrigger asChild>
-                  <Button
-                    variant="outline"
-                    className="w-full justify-between pl-2 pr-2"
-                  >
-                    {selectedDriver
-                      ? `${selectedDriver.firstName} ${selectedDriver.lastName}`
-                      : "Choose driver..."}
-                    <ChevronDownIcon className="ml-2 h-4 w-4 text-muted-foreground" />
-                  </Button>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent className="w-full">
-                  {drivers.map((driver) => (
-                    <DropdownMenuItem
-                      key={driver.id}
-                      onSelect={() => setSelectedDriverId(driver.id)}
-                    >
-                      {`${driver.firstName} ${driver.lastName}`}
-                    </DropdownMenuItem>
-                  ))}
-                </DropdownMenuContent>
-              </DropdownMenu>
+              <DriverCombobox
+                selectedDriver={selectedDriver}
+                setSelectedDriver={setSelectedDriver}
+              />
             </div>
 
             {/* Assignment Status */}
