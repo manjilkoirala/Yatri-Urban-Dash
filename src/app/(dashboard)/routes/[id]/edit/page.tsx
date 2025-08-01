@@ -18,6 +18,7 @@ const EditRoute = () => {
   const routeId = params?.id as string;
 
   const [loading, setLoading] = useState(true);
+  const [fetchError, setFetchError] = useState(false); // <- error state
 
   type AddRouteInput = z.infer<typeof addRouteSchema>;
 
@@ -45,6 +46,11 @@ const EditRoute = () => {
         const response = await getRouteById(routeId);
         const data = response.data;
 
+        if (!data || !data.name || !data.stops) {
+          setFetchError(true);
+          return;
+        }
+
         const mappedStops = data.stops.map((stop: any) => ({
           name: stop.name,
           gps: stop.gps,
@@ -58,6 +64,7 @@ const EditRoute = () => {
 
         setLoading(false);
       } catch (err) {
+        setFetchError(true);
         toast.error("Failed to load route data");
         console.error("Error fetching route:", err);
       }
@@ -65,6 +72,8 @@ const EditRoute = () => {
 
     if (routeId) {
       fetchRoute();
+    } else {
+      setFetchError(true);
     }
   }, [routeId, reset]);
 
@@ -78,6 +87,14 @@ const EditRoute = () => {
       console.error("Error updating route:", err);
     }
   };
+
+  if (fetchError) {
+    return (
+      <div className="p-4 text-red-500 text-sm">
+        Route not found or invalid route ID provided.
+      </div>
+    );
+  }
 
   if (loading) {
     return <p className="p-4 text-sm">Loading route data...</p>;
