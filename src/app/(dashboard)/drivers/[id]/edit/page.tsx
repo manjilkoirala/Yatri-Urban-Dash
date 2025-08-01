@@ -19,6 +19,7 @@ const EditDriver = () => {
   const { id } = useParams();
   const router = useRouter();
   const [loading, setLoading] = useState(true);
+  const [fetchError, setFetchError] = useState(false); // <- error state
 
   const {
     register,
@@ -36,12 +37,16 @@ const EditDriver = () => {
     },
   });
 
-  // Fetch driver by ID
   useEffect(() => {
     const fetchDriver = async () => {
       try {
         const response = await getDriverById(id as string);
         const data = response.data;
+
+        if (!data || !data.firstName || !data.email) {
+          setFetchError(true);
+          return;
+        }
 
         reset({
           firstName: data.firstName,
@@ -53,6 +58,7 @@ const EditDriver = () => {
 
         setLoading(false);
       } catch (err) {
+        setFetchError(true);
         toast.error("Failed to load driver");
         console.error("Error fetching driver:", err);
       }
@@ -60,10 +66,11 @@ const EditDriver = () => {
 
     if (id) {
       fetchDriver();
+    } else {
+      setFetchError(true);
     }
   }, [id, reset]);
 
-  // Submit handler
   const onSubmit = async (data: AddDriverInput) => {
     try {
       await updateDriver(id as string, data);
@@ -76,6 +83,14 @@ const EditDriver = () => {
       console.error("Error updating driver:", error);
     }
   };
+
+  if (fetchError) {
+    return (
+      <div className="p-4 text-red-500 text-sm">
+        Driver not found or invalid ID provided.
+      </div>
+    );
+  }
 
   if (loading) {
     return <p className="p-4 text-sm">Loading driver data...</p>;
