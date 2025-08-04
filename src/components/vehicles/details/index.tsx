@@ -9,6 +9,7 @@ import { useParams, useRouter } from "next/navigation";
 import { hasAccess } from "@/lib/utils/permissions/selector";
 import { Resource } from "@/lib/utils/enums/resourceEnum";
 import { Action } from "@/lib/utils/enums/actionEnum";
+import RouteMap from "@/components/routes/details/routeMap";
 
 type VehicleProps = {
   vehicle: any;
@@ -69,20 +70,10 @@ const VehicleDetailsComponent: React.FC<VehicleProps> = ({ vehicle }) => {
 
           {/* Route Info */}
           {route ? (
-            <>
-              <hr className="border-t border-gray-200" />
-              <h3 className="text-lg font-medium text-gray-800">
-                🗺️ Route Information
-              </h3>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                  <strong>📍 Route Name:</strong> {route.name}
-                </div>
-                <div>
-                  <strong>🛑 Stops Count:</strong> {route.stops?.length ?? 0}
-                </div>
-              </div>
-            </>
+            <RouteMap
+              stops={vehicle.route.stops}
+              routeLine={vehicle.route.routeCoordinates?.route || []}
+            />
           ) : (
             canAssignRoutes && (
               <EmptyStateCard
