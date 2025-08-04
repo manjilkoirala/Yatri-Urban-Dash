@@ -3,6 +3,7 @@ import { FareMatrix } from "@/components/ui/face-matrix";
 import { RouteStops } from "@/components/ui/route-stops";
 import { RouteSummary } from "@/components/ui/route-summary";
 import { Clock } from "lucide-react";
+import RouteMap from "./routeMap";
 
 interface Stop {
   gps: string;
@@ -16,6 +17,10 @@ interface RouteData {
   fares: number[][];
   createdAt: string;
   updatedAt: string;
+  routeCoordinates?: {
+    route: [number, number][];
+    coordinates: [number, number][];
+  };
 }
 
 export default function RouteDetailsPage({ route }: { route: RouteData }) {
@@ -55,7 +60,10 @@ export default function RouteDetailsPage({ route }: { route: RouteData }) {
           </div>
         </div>
       </div>
-
+      <RouteMap
+        stops={route.stops}
+        routeLine={route.routeCoordinates?.route || []}
+      />
       <RouteStops stops={route.stops} />
       <FareMatrix stops={route.stops} fares={route.fares} />
       <RouteSummary totalStops={route.stops.length} fares={route.fares} />

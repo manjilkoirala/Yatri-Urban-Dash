@@ -1,8 +1,10 @@
 "use client";
 
+import LocationPickerModal from "@/components/locationPickerModal";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardFooter } from "@/components/ui/card";
 import { PlusCircle, Trash2 } from "lucide-react";
+import { useState } from "react";
 import { useFieldArray, useWatch } from "react-hook-form";
 
 export default function AddRouteForm({
@@ -23,6 +25,22 @@ export default function AddRouteForm({
     control,
     name: "stops",
   });
+
+  const [modalOpenIndex, setModalOpenIndex] = useState<number | null>(null);
+  const [selectedGps, setSelectedGps] = useState<string | null>(null);
+
+  const openModal = (index: number) => {
+    setSelectedGps(stops?.[index]?.gps ?? null);
+    setModalOpenIndex(index);
+  };
+  const closeModal = () => setModalOpenIndex(null);
+
+  const handleLocationSelect = (gps: string) => {
+    if (modalOpenIndex !== null) {
+      setValue(`stops.${modalOpenIndex}.gps`, gps);
+      closeModal();
+    }
+  };
 
   const fares: number[][] = useWatch({ control, name: "fares" }) || [];
   const stops = useWatch({ control, name: "stops" }) || [];
@@ -108,11 +126,23 @@ export default function AddRouteForm({
                   <label className="text-xs font-medium text-gray-600">
                     GPS (lat,lng)
                   </label>
-                  <input
-                    {...register(`stops.${index}.gps`)}
-                    placeholder="27.7172,85.3240"
-                    className="w-full border rounded-md px-4 py-2 text-sm"
-                  />
+                  <div className="flex gap-2 items-center">
+                    <input
+                      {...register(`stops.${index}.gps`)}
+                      readOnly
+                      placeholder="Select location"
+                      className="w-full border rounded-md px-4 py-2 text-sm bg-gray-100 cursor-not-allowed"
+                    />
+                    <Button
+                      type="button"
+                      variant="outline"
+                      onClick={() => openModal(index)}
+                      className="px-3 py-2 text-sm"
+                    >
+                      Select
+                    </Button>
+                  </div>
+
                   {errors.stops?.[index]?.gps && (
                     <p className="text-xs text-red-500 mt-1">
                       {errors.stops[index]?.gps?.message}
@@ -211,6 +241,16 @@ export default function AddRouteForm({
           </Button>
         </CardFooter>
       </form>
+
+      {/* 📍 Location Picker Modal */}
+      {modalOpenIndex !== null && (
+        <LocationPickerModal
+          open={true}
+          onClose={closeModal}
+          onSelect={handleLocationSelect}
+          initialGps={selectedGps} // 👈 pass the current GPS
+        />
+      )}
     </Card>
   );
 }
