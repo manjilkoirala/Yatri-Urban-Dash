@@ -20,7 +20,7 @@ export function removeToken() {
 
 // Create the Axios instance without Authorization header
 const instance = axios.create({
-  baseURL: "/api/v1",
+  baseURL: "https://api.yatriurban.yatrimotorcycle.com/",
 });
 
 // Add request interceptor to set the Authorization header dynamically
@@ -34,7 +34,7 @@ instance.interceptors.request.use(
   },
   (error) => {
     return Promise.reject(error);
-  },
+  }
 );
 
 // Add response interceptor to handle 401 error (Unauthorized)
@@ -51,7 +51,7 @@ instance.interceptors.response.use(
     }
 
     return Promise.reject(error); // Return the error for further handling
-  },
+  }
 );
 
 // GET request
