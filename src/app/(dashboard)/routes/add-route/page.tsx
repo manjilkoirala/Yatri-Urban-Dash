@@ -44,9 +44,11 @@ const AddRoute = () => {
       toast.success("Route created successfully!");
       router.back();
       reset();
-    } catch (err: any) {
-      toast.error("Failed to create route");
-      console.error("Error creating route:", err);
+    } catch (error: any) {
+      const errorMessage =
+        error?.response?.data?.message || "Failed to add route details.";
+      toast.error(errorMessage);
+      console.error("Error creating route:", error);
     }
   };
 

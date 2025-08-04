@@ -61,7 +61,9 @@ const EditVehicle = () => {
       toast.success("Vehicle updated successfully!");
       router.back();
     } catch (error: any) {
-      toast.error("Failed to update vehicle");
+      const errorMessage =
+        error?.response?.data?.message || "Failed to update vehicle details.";
+      toast.error(errorMessage);
       console.error("Error updating vehicle:", error);
     }
   };

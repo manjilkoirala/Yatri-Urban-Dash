@@ -31,9 +31,9 @@ const AssignDriverToVehicle = () => {
           toast.error("Failed to assign vehicle.", response.message);
         }
       } catch (error: any) {
-        toast.error(
-          error?.response?.data?.message || "Failed to assign vehicle.",
-        );
+        const errorMessage =
+          error?.response?.data?.message || "Failed to assign vehicle.";
+        toast.error(errorMessage);
         console.error("Failed to assign vehicle:", error);
       }
     }

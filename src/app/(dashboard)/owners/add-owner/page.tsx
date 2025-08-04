@@ -32,7 +32,9 @@ const AddOwner = () => {
       router.back();
     } catch (error: any) {
       console.error("Error submitting form:", error);
-      toast.error("Failed to add owner. Please try again.", error.message);
+      const errorMessage =
+        error?.response?.data?.message || "Failed to add owner details.";
+      toast.error(errorMessage);
     }
   };
 

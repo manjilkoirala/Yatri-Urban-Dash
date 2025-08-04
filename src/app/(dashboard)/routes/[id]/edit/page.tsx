@@ -73,9 +73,11 @@ const EditRoute = () => {
       await updateRoute(routeId, data);
       toast.success("Route updated successfully!");
       router.back();
-    } catch (err) {
-      toast.error("Failed to update route");
-      console.error("Error updating route:", err);
+    } catch (error: any) {
+      const errorMessage =
+        error?.response?.data?.message || "Failed to update route details.";
+      toast.error(errorMessage);
+      console.error("Error updating route:", error);
     }
   };
 

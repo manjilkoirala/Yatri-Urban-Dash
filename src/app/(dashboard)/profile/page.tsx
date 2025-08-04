@@ -68,9 +68,11 @@ const ProfilePage = () => {
       const { email, phoneNumber, ...payload } = data;
       await updateUserDetails({ data: payload, role });
       toast.success("Profile updated successfully!");
-    } catch (err) {
-      console.error(err);
-      toast.error("Failed to update profile. Please try again.");
+    } catch (error: any) {
+      console.error(error);
+      const errorMessage =
+        error?.response?.data?.message || "Failed to update profile.";
+      toast.error(errorMessage);
     }
   };
 
