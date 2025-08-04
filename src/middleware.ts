@@ -25,7 +25,7 @@ export function middleware(request: NextRequest) {
         action: Action.update,
       }, // edit
       {
-        pattern: new RegExp(`^/assign-${key}$`),
+        pattern: new RegExp(`^/vehicles/\\d+/assign-${key}$`),
         resource,
         action: Action.assign,
       }, // assign

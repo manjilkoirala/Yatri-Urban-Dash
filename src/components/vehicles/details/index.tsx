@@ -1,88 +1,74 @@
 import React from "react";
 import { Card, CardContent } from "@/components/ui/card";
+import { VehicleInfo } from "@/components/ui/vehicle-info";
+import { OwnerInfo } from "@/components/ui/owner-info";
+import { DriverInfo } from "@/components/ui/driver-info";
+import { MapPin, User, UserCheck } from "lucide-react";
+import { EmptyStateCard } from "@/components/ui/empty-state-card";
+import { useParams, useRouter } from "next/navigation";
+import { hasAccess } from "@/lib/utils/permissions/selector";
+import { Resource } from "@/lib/utils/enums/resourceEnum";
+import { Action } from "@/lib/utils/enums/actionEnum";
 
 type VehicleProps = {
   vehicle: any;
 };
 
 const VehicleDetailsComponent: React.FC<VehicleProps> = ({ vehicle }) => {
-  const {
-    registrationNumber,
-    chassisNumber,
-    createdAt,
-    updatedAt,
-    owner,
-    driver,
-    route,
-  } = vehicle;
+  const { owner, driver, route } = vehicle;
+  const router = useRouter();
+  const params = useParams();
+  const vehicleId = params.id as string;
+
+  const canAssignOwners = hasAccess(Resource.owner, Action.assign);
+  const canAsssignDrivers = hasAccess(Resource.driver, Action.assign);
+  const canAssignRoutes = hasAccess(Resource.routes, Action.assign);
 
   return (
     <div className="w-full">
       <Card>
         <CardContent className="space-y-6 py-6">
           <h2 className="text-xl font-semibold text-gray-800">
-            🚘 Vehicle Information
+            Information Display
           </h2>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div>
-              <strong>🔢Registration Number:</strong> {registrationNumber}
-            </div>
-            <div>
-              <strong>🆔 Chassis Number:</strong> {chassisNumber}
-            </div>
-            <div>
-              <strong>📅 Created At:</strong> {createdAt}
-            </div>
-            <div>
-              <strong>🛠️ Updated At:</strong> {updatedAt}
-            </div>
-          </div>
+          <VehicleInfo vehicle={vehicle} />
 
           {/* Owner Info */}
-          {owner && (
-            <>
-              <hr className="border-t border-gray-200" />
-              <h3 className="text-lg font-medium text-gray-800">
-                👤 Owner Information
-              </h3>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                  <strong>👨‍💼 Name:</strong> {owner.firstName} {owner.lastName}
-                </div>
-                <div>
-                  <strong>📧 Email:</strong> {owner.email}
-                </div>
-                <div>
-                  <strong>📞 Phone:</strong> {owner.phoneNumber}
-                </div>
-              </div>
-            </>
+          {owner ? (
+            <OwnerInfo owner={vehicle.owner} title="Owner" />
+          ) : (
+            canAssignOwners && (
+              <EmptyStateCard
+                icon={User}
+                title="No Owner Assigned"
+                description="Assign an owner to this vehicle to manage ownership details"
+                buttonText="Add Owner"
+                onClick={() => {
+                  router.push(`/vehicles/${vehicleId}/assign-owners`);
+                }}
+              />
+            )
           )}
 
           {/* Driver Info */}
-          {driver && (
-            <>
-              <hr className="border-t border-gray-200" />
-              <h3 className="text-lg font-medium text-gray-800">
-                🧍 Driver Information
-              </h3>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                  <strong>👨‍🔧 Name:</strong> {driver.firstName} {driver.lastName}
-                </div>
-                <div>
-                  <strong>📧 Email:</strong> {driver.email}
-                </div>
-                <div>
-                  <strong>📞 Phone:</strong> {driver.phoneNumber}
-                </div>
-              </div>
-            </>
+          {driver ? (
+            <DriverInfo driver={vehicle.driver} title="Driver" />
+          ) : (
+            canAsssignDrivers && (
+              <EmptyStateCard
+                icon={UserCheck}
+                title="No Driver Assigned"
+                description="Assign a driver to this vehicle to manage driving responsibilities"
+                buttonText="Add Driver"
+                onClick={() => {
+                  router.push(`/vehicles/${vehicleId}/assign-drivers`);
+                }}
+              />
+            )
           )}
 
           {/* Route Info */}
-          {route && (
+          {route ? (
             <>
               <hr className="border-t border-gray-200" />
               <h3 className="text-lg font-medium text-gray-800">
@@ -97,6 +83,18 @@ const VehicleDetailsComponent: React.FC<VehicleProps> = ({ vehicle }) => {
                 </div>
               </div>
             </>
+          ) : (
+            canAssignRoutes && (
+              <EmptyStateCard
+                icon={MapPin}
+                title="No Route Assigned"
+                description="Create or assign a route to this vehicle for navigation and scheduling"
+                buttonText="Add Route"
+                onClick={() => {
+                  router.push(`/vehicles/${vehicleId}/assign-routes`);
+                }}
+              />
+            )
           )}
         </CardContent>
       </Card>

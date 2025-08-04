@@ -14,20 +14,20 @@ const VehiclesComponent = ({
 }: any) => {
   const vehicleColumns = getVehicleColumns();
   return (
-    <div>
+    <>
       <DataTable
         columns={vehicleColumns}
         data={vehicles}
-        totalItems={totalItems}
         pageIndex={pageIndex}
         pageSize={pageSize}
         onPageChange={onPageChange}
         onPageSizeChange={onPageSizeChange}
+        totalItems={totalItems}
         pageCount={pageCount}
         setSearchQuery={setSearchQuery}
-        searchPlaceHolder="Search by chassis no....."
+        searchPlaceHolder="Search vehicles..."
       />
-    </div>
+    </>
   );
 };
 
