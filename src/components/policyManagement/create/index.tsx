@@ -35,7 +35,7 @@ const CreatePolicyForm = ({
     Record<number, PolicyEffect>
   >({});
   const [selectedConditions, setSelectedConditions] = useState<
-    Record<number, number[]>
+    Record<number, number | undefined>
   >({});
   const router = useRouter();
 
@@ -91,16 +91,6 @@ const CreatePolicyForm = ({
     setSelectedRules((prev) => ({ ...prev, [resourceId]: updated }));
   };
 
-  const toggleCondition = (actionId: number, conditionId: number) => {
-    setSelectedConditions((prev) => {
-      const current = prev[actionId] || [];
-      const updated = current.includes(conditionId)
-        ? current.filter((id) => id !== conditionId)
-        : [...current, conditionId];
-      return { ...prev, [actionId]: updated };
-    });
-  };
-
   const handleSelectAllResources = () => {
     if (selectedResources.length === groupedResources.length) {
       setSelectedResources([]);
@@ -154,13 +144,15 @@ const CreatePolicyForm = ({
         resource.actions.forEach((action) => {
           if (!selectedActionNames.includes(action.name)) return;
 
-          const selectedConds = selectedConditions[action.id] || [];
+          const selectedCond = selectedConditions[action.id];
           const entries =
-            selectedConds.length > 0
-              ? selectedConds.map((conditionId) => ({
-                  resourceActionId: action.id,
-                  actionConditionId: conditionId,
-                }))
+            selectedCond !== undefined
+              ? [
+                  {
+                    resourceActionId: action.id,
+                    actionConditionId: selectedCond,
+                  },
+                ]
               : [{ resourceActionId: action.id }];
 
           if (effect === PolicyEffect.Allow) {
@@ -283,17 +275,20 @@ const CreatePolicyForm = ({
                                 className="flex items-center gap-2 text-sm text-gray-600"
                               >
                                 <input
-                                  type="checkbox"
+                                  type="radio"
+                                  name={`condition-${action.id}`} // all radios for one action share this name
                                   checked={
                                     typeof cond.id === "number"
-                                      ? selectedConditions[action.id]?.includes(
-                                          cond.id,
-                                        ) || false
+                                      ? selectedConditions[action.id] ===
+                                        cond.id
                                       : false
                                   }
                                   onChange={() => {
                                     if (typeof cond.id === "number") {
-                                      toggleCondition(action.id, cond.id);
+                                      setSelectedConditions((prev) => ({
+                                        ...prev,
+                                        [action.id]: cond.id, // only one condition per action
+                                      }));
                                     }
                                   }}
                                 />
