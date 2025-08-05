@@ -1,3 +1,5 @@
+import { useState } from "react";
+import { Eye, EyeOff } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { UserRole } from "@/lib/utils/enums/userRoleEnum";
 import { LoginSchemaType } from "@/lib/utils/validations/loginSchema";
@@ -22,11 +24,14 @@ export default function LoginForm({
   isSubmitting = false,
   errors = {},
 }: LoginFormProps) {
+  const [showPassword, setShowPassword] = useState(false);
+
   return (
     <form
       onSubmit={handleSubmit(onSubmit)}
       className="w-full max-w-md space-y-4"
     >
+      {/* Identifier Field */}
       <div>
         <label htmlFor="identifier" className="block text-sm font-medium">
           Email or Phone Number
@@ -43,22 +48,34 @@ export default function LoginForm({
         )}
       </div>
 
+      {/* Password Field */}
       <div>
         <label htmlFor="password" className="block text-sm font-medium">
           Password
         </label>
-        <input
-          {...register("password")}
-          id="password"
-          type="password"
-          placeholder="Enter your password"
-          className="mt-1 block w-full border rounded px-3 py-2"
-        />
+        <div className="relative">
+          <input
+            {...register("password")}
+            id="password"
+            type={showPassword ? "text" : "password"}
+            placeholder="Enter your password"
+            className="mt-1 block w-full border rounded px-3 py-2 pr-10"
+          />
+          <button
+            type="button"
+            onClick={() => setShowPassword((prev) => !prev)}
+            className="absolute top-1/2 right-3 transform -translate-y-1/2 text-gray-600 hover:text-gray-800"
+            tabIndex={-1}
+          >
+            {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+          </button>
+        </div>
         {errors.password && (
-          <p className="text-sm text-red-500">{errors.password.message}</p>
+          <p className="text-sm text-red-500 mt-1">{errors.password.message}</p>
         )}
       </div>
 
+      {/* Role Select */}
       <div>
         <label htmlFor="role" className="block text-sm font-medium">
           Role
@@ -79,6 +96,7 @@ export default function LoginForm({
         )}
       </div>
 
+      {/* Forgot Password */}
       <div className="flex justify-end">
         <a
           href="/forgot-password"
@@ -88,6 +106,7 @@ export default function LoginForm({
         </a>
       </div>
 
+      {/* Submit Button */}
       <Button type="submit" disabled={isSubmitting} className="w-full">
         {isSubmitting ? "Logging in..." : "Login"}
       </Button>
