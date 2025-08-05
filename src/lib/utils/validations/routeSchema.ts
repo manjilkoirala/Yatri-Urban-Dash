@@ -6,7 +6,7 @@ export const stopSchema = z.object({
     .string()
     .regex(
       /^-?\d+(\.\d+)?\s*,\s*-?\d+(\.\d+)?$/,
-      "GPS must be in 'lat,lng' format"
+      "GPS must be in 'lat,lng' format",
     ),
 });
 
@@ -28,7 +28,7 @@ export const addRouteSchema = z
     {
       message: "Fare matrix must match stop count (NxN)",
       path: ["fares"],
-    }
+    },
   )
   .refine(
     (data) => {
@@ -47,7 +47,7 @@ export const addRouteSchema = z
       message:
         "Non-diagonal fare values must be positive and symmetric (A→B = B→A).",
       path: ["fares"],
-    }
+    },
   );
 
 export type AddRouteInput = z.infer<typeof addRouteSchema>;
