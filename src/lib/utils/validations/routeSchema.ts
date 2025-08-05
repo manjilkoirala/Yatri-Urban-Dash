@@ -16,22 +16,36 @@ export const addRouteSchema = z
     stops: z
       .array(stopSchema)
       .min(2, "At least 2 stops are required with name and GPS"),
-    fares: z.array(z.array(z.number().min(0))).refine((matrix) => {
-      const n = matrix.length;
-      return matrix.every(
-        (row) =>
-          row.length === n &&
-          row.every((val, i) => val >= 0 && row[i] !== undefined),
-      );
-    }, "Fares must be an NxN matrix with valid positive numbers"),
+    fares: z.array(z.array(z.number().min(0))),
   })
   .refine(
     (data) => {
       const n = data.stops.length;
-      return data.fares.length === n && data.fares.every((r) => r.length === n);
+      return (
+        data.fares.length === n && data.fares.every((row) => row.length === n)
+      );
     },
     {
       message: "Fare matrix must match stop count (NxN)",
+      path: ["fares"],
+    },
+  )
+  .refine(
+    (data) => {
+      const n = data.fares.length;
+      for (let i = 0; i < n; i++) {
+        for (let j = 0; j < n; j++) {
+          if (i !== j) {
+            if (data.fares[i][j] <= 0) return false;
+            if (data.fares[i][j] !== data.fares[j][i]) return false;
+          }
+        }
+      }
+      return true;
+    },
+    {
+      message:
+        "Non-diagonal fare values must be positive and symmetric (A→B = B→A).",
       path: ["fares"],
     },
   );
