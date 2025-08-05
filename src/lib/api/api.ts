@@ -77,6 +77,7 @@ export const resetPassword = async (data: ResetPasswordApiType) => {
 };
 
 export const login = async (data: LoginSchemaType) => {
+  console.log("bse url", process.env.NEXT_PUBLIC_DESTINATION_URL);
   try {
     const response = await apiClient.post("/auth/login", data);
     return response.data;

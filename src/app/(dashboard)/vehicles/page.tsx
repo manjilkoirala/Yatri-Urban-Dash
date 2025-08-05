@@ -10,7 +10,6 @@ import { hasAccess } from "@/lib/utils/permissions/selector";
 import React, { useEffect, useState } from "react";
 
 const Vehicles = () => {
-  // const canViewVehicles = hasAccess(Resource.vehicle, Action.read);
   const canCreateVehicles = hasAccess(Resource.vehicle, Action.create);
   const [searchQuery, setSearchQuery] = useState("");
   const {
@@ -27,17 +26,11 @@ const Vehicles = () => {
 
   useEffect(() => {
     const fetchVehicles = async () => {
-      // if (canViewVehicles) {
       await fetchData(getVehicles, { q: searchQuery });
-      // }
     };
 
     fetchVehicles();
   }, [fetchData, searchQuery]);
-
-  // if (!canViewVehicles) {
-  //   return NotFound();
-  // }
 
   if (isLoading) {
     return (

@@ -26,7 +26,7 @@ export const normalizeEditData = (
   const selectedResources: number[] = [];
   const selectedRules: Record<number, string[]> = {};
   const selectedEffects: Record<number, PolicyEffect> = {};
-  const selectedConditions: Record<number, number[]> = {};
+  const selectedConditions: Record<number, number | undefined> = {}; // now single value
 
   const effectMap = {
     allow: PolicyEffect.Allow,
@@ -61,17 +61,14 @@ export const normalizeEditData = (
         }
         selectedRules[resource.resourceId].push(action.name);
 
-        // Map conditions if any
+        // Map conditions if any (now single selection)
         const actionCondition = actionsData[actionKey].actionCondition;
         if (actionCondition) {
           const matchingCondition = action.actionCondition.find(
             (cond) => cond.label === actionCondition.label,
           );
           if (matchingCondition) {
-            if (!selectedConditions[action.id]) {
-              selectedConditions[action.id] = [];
-            }
-            selectedConditions[action.id].push(matchingCondition.id ?? 0);
+            selectedConditions[action.id] = matchingCondition.id ?? undefined;
           }
         }
       });
