@@ -3,9 +3,10 @@
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
-  AddOwnerInput,
   addOwnerSchema,
+  AddOwnerInput,
 } from "@/lib/utils/validations/ownerSchema";
+
 import HeaderWrapper from "@/components/headerWrapper";
 import AddOwnerForm from "@/components/owners/addOwner";
 import { createOwner, getPolicies } from "@/lib/api/api";
@@ -30,6 +31,7 @@ const AddOwner = () => {
 
   const onSubmit = async (data: AddOwnerInput) => {
     try {
+      // accessId is already a number here
       await createOwner(data);
       reset();
       toast.success("Owner added successfully!");
@@ -48,13 +50,13 @@ const AddOwner = () => {
         const response = await getPolicies();
         const data = response?.data?.items;
         setPolicies(data);
-        console.log("Fetched policies:", data);
       } catch (error) {
         toast.error("Failed to fetch policies.");
-        setPolicies([]);
         console.error("Error fetching policies:", error);
+        setPolicies([]);
       }
     };
+
     fetchPolicies();
   }, []);
 

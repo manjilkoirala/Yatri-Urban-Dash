@@ -30,7 +30,7 @@ export default function AddOwnerForm({
                 {...register("firstName")}
                 id="firstName"
                 placeholder="First name"
-                className="mt-2"
+                className="mt-1"
               />
               {errors.firstName && (
                 <p className="text-sm text-red-500">
@@ -48,7 +48,7 @@ export default function AddOwnerForm({
                 {...register("lastName")}
                 id="lastName"
                 placeholder="Last name"
-                className="mt-2"
+                className="mt-1"
               />
               {errors.lastName && (
                 <p className="text-sm text-red-500">
@@ -66,7 +66,7 @@ export default function AddOwnerForm({
                 {...register("email")}
                 id="email"
                 placeholder="Email"
-                className="mt-2"
+                className="mt-1"
               />
               {errors.email && (
                 <p className="text-sm text-red-500">{errors.email.message}</p>
@@ -82,7 +82,7 @@ export default function AddOwnerForm({
                 {...register("phoneNumber")}
                 id="phoneNumber"
                 placeholder="Phone number"
-                className="mt-2"
+                className="mt-1"
               />
               {errors.phoneNumber && (
                 <p className="text-sm text-red-500">
@@ -100,7 +100,7 @@ export default function AddOwnerForm({
                 {...register("bankName")}
                 id="bankName"
                 placeholder="Bank name"
-                className="mt-2"
+                className="mt-1"
               />
               {errors.bankName && (
                 <p className="text-sm text-red-500">
@@ -118,7 +118,7 @@ export default function AddOwnerForm({
                 {...register("bankAccountNumber")}
                 id="bankAccountNumber"
                 placeholder="Account number"
-                className="mt-2"
+                className="mt-1"
               />
               {errors.bankAccountNumber && (
                 <p className="text-sm text-red-500">
@@ -133,11 +133,10 @@ export default function AddOwnerForm({
                 Policy <span className="text-red-500">*</span>
               </Label>
               <select
-                {...register("accessId")}
                 id="accessId"
-                value={accessId}
-                onChange={(e) => setValue("accessId", e.target.value)}
-                className="mt-2 w-full border rounded px-3 py-2"
+                value={accessId ?? ""} // fallback for undefined
+                onChange={(e) => setValue("accessId", Number(e.target.value))}
+                className="mt-1 w-full border rounded px-3 py-2"
               >
                 <option value="">Select a policy</option>
                 {policies.map((policy: any) => (
