@@ -11,6 +11,6 @@ COPY .next/standalone ./
 COPY .next/static ./.next/static
 COPY public ./public
 
-EXPOSE 3000
+EXPOSE 3001
 
 CMD ["node", "server.js"]
