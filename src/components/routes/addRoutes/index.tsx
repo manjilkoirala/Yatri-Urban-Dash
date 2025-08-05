@@ -15,7 +15,7 @@ export default function AddRouteForm({
   isSubmitting,
   control,
   setValue,
-  isEditMode = false, // default false
+  isEditMode = false,
 }: any) {
   const {
     fields: stopFields,
@@ -28,6 +28,9 @@ export default function AddRouteForm({
 
   const [modalOpenIndex, setModalOpenIndex] = useState<number | null>(null);
   const [selectedGps, setSelectedGps] = useState<string | null>(null);
+
+  const stops = useWatch({ control, name: "stops" }) || [];
+  const fares: number[][] = useWatch({ control, name: "fares" }) || [];
 
   const openModal = (index: number) => {
     setSelectedGps(stops?.[index]?.gps ?? null);
@@ -42,13 +45,11 @@ export default function AddRouteForm({
     }
   };
 
-  const fares: number[][] = useWatch({ control, name: "fares" }) || [];
-  const stops = useWatch({ control, name: "stops" }) || [];
-
   const handleAddStop = () => {
     appendStop({ name: "", gps: "" });
 
-    const newRow = Array(fares.length + 1).fill(0);
+    const newSize = fares.length + 1;
+    const newRow = Array(newSize).fill(0);
     const newFares = fares.map((row) => [...row, 0]);
     newFares.push(newRow);
 
@@ -57,18 +58,19 @@ export default function AddRouteForm({
 
   const handleRemoveStop = (index: number) => {
     removeStop(index);
-
     const newFares = fares
       .filter((_, i) => i !== index)
       .map((row) => row.filter((_, j) => j !== index));
-
     setValue("fares", newFares);
   };
 
   const handleFareChange = (value: string, i: number, j: number) => {
-    const updated = fares.map((row) => [...row]);
     const parsed = parseFloat(value);
-    updated[i][j] = isNaN(parsed) ? 0 : parsed;
+    const fare = isNaN(parsed) ? 0 : parsed;
+
+    const updated = fares.map((row) => [...row]);
+    updated[i][j] = fare;
+    updated[j][i] = fare;
 
     setValue("fares", updated);
   };
@@ -97,7 +99,7 @@ export default function AddRouteForm({
             )}
           </div>
 
-          {/* Stops Section */}
+          {/* Stops */}
           <div className="space-y-4">
             <h2 className="text-base font-semibold text-gray-700">Stops</h2>
 
@@ -142,7 +144,6 @@ export default function AddRouteForm({
                       Select
                     </Button>
                   </div>
-
                   {errors.stops?.[index]?.gps && (
                     <p className="text-xs text-red-500 mt-1">
                       {errors.stops[index]?.gps?.message}
@@ -165,7 +166,7 @@ export default function AddRouteForm({
             ))}
           </div>
 
-          {/* Pairwise Fare Inputs */}
+          {/* Fare Matrix */}
           {stopFields.length >= 2 && (
             <div className="space-y-4">
               <h2 className="text-base font-semibold text-gray-700">
@@ -202,7 +203,7 @@ export default function AddRouteForm({
                       </div>
                     </div>
                   );
-                }),
+                })
               )}
 
               {errors.fares && (
@@ -214,7 +215,6 @@ export default function AddRouteForm({
           )}
         </CardContent>
 
-        {/* Buttons */}
         <CardFooter className="flex flex-col items-start gap-4 mt-4">
           <Button
             type="button"
@@ -242,13 +242,13 @@ export default function AddRouteForm({
         </CardFooter>
       </form>
 
-      {/* 📍 Location Picker Modal */}
+      {/* Location Picker */}
       {modalOpenIndex !== null && (
         <LocationPickerModal
           open={true}
           onClose={closeModal}
           onSelect={handleLocationSelect}
-          initialGps={selectedGps} // 👈 pass the current GPS
+          initialGps={selectedGps}
         />
       )}
     </Card>

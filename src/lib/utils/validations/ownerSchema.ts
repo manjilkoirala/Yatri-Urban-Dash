@@ -42,6 +42,8 @@ export const addOwnerSchema = z.object({
     .refine((val) => val.length > 0, {
       message: "Account number cannot be empty or only spaces",
     }),
+
+  accessId: z.string().min(1, "Policy is required"),
 });
 
 export type AddOwnerInput = z.infer<typeof addOwnerSchema>;

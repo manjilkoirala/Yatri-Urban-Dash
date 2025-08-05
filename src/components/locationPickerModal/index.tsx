@@ -19,7 +19,7 @@ type Props = {
   open: boolean;
   onClose: () => void;
   onSelect: (gps: string) => void;
-  initialGps?: string | null; // Optional initial coordinates for edit mode
+  initialGps?: string | null;
 };
 
 export default function LocationPickerModal({
@@ -30,7 +30,7 @@ export default function LocationPickerModal({
 }: Props) {
   const mapContainerRef = React.useRef<HTMLDivElement | null>(null);
   const mapRef = React.useRef<mapboxgl.Map | null>(null);
-  const markerRef = React.useRef<mapboxgl.Marker | null>(null); // Use ref for marker
+  const markerRef = React.useRef<mapboxgl.Marker | null>(null);
 
   const [selectedCoords, setSelectedCoords] = React.useState<
     [number, number] | null
@@ -39,22 +39,19 @@ export default function LocationPickerModal({
   React.useEffect(() => {
     if (!open) return;
 
-    // Cleanup existing map & marker on modal open
     if (mapRef.current) {
       mapRef.current.remove();
       mapRef.current = null;
     }
+
     markerRef.current = null;
     setSelectedCoords(null);
 
-    // Delay to let modal render first
     const timer = setTimeout(() => {
       if (!mapContainerRef.current) return;
 
-      // Default center Kathmandu
-      let center: [number, number] = [85.324, 27.7172];
+      let center: [number, number] = [85.324, 27.7172]; // Kathmandu
 
-      // If initial GPS provided, parse and use as center
       if (initialGps) {
         const [lat, lng] = initialGps.split(",").map(Number);
         if (!isNaN(lat) && !isNaN(lng)) {
@@ -72,7 +69,6 @@ export default function LocationPickerModal({
 
       mapRef.current = map;
 
-      // Show initial marker if editing
       if (initialGps) {
         const [lat, lng] = initialGps.split(",").map(Number);
         if (!isNaN(lat) && !isNaN(lng)) {
@@ -89,7 +85,6 @@ export default function LocationPickerModal({
         }
       }
 
-      // Click to place or move the marker
       map.on("click", (e) => {
         const coords: [number, number] = [e.lngLat.lng, e.lngLat.lat];
         setSelectedCoords(coords);
@@ -109,14 +104,26 @@ export default function LocationPickerModal({
           markerRef.current = newMarker;
         }
       });
-    }, 0);
+
+      // Resize map when container size changes
+      const resizeObserver = new ResizeObserver(() => {
+        map.resize();
+      });
+
+      if (mapContainerRef.current) {
+        resizeObserver.observe(mapContainerRef.current);
+      }
+
+      return () => {
+        resizeObserver.disconnect();
+      };
+    }, 100);
 
     return () => clearTimeout(timer);
   }, [open, initialGps]);
 
   const handleConfirm = () => {
     if (selectedCoords) {
-      // Format as "lat,lng"
       const gps = `${selectedCoords[1].toFixed(6)},${selectedCoords[0].toFixed(6)}`;
       onSelect(gps);
       onClose();
@@ -125,19 +132,36 @@ export default function LocationPickerModal({
 
   return (
     <Dialog open={open} onOpenChange={(val) => !val && onClose()}>
-      <DialogContent className="max-w-3xl p-0">
-        <DialogHeader className="px-6 pt-4">
-          <DialogTitle>Select Location</DialogTitle>
+      <DialogContent
+        className="w-[95vw] max-w-none sm:w-[90vw] sm:max-w-4xl md:max-w-5xl lg:max-w-6xl xl:max-w-7xl 
+                   h-[90vh] max-h-[95vh] p-0 rounded-lg overflow-hidden flex flex-col"
+      >
+        <DialogHeader className="flex-shrink-0 px-4 sm:px-6 pt-4 pb-2">
+          <DialogTitle className="text-lg sm:text-xl md:text-2xl">
+            Select Location
+          </DialogTitle>
         </DialogHeader>
-        <div className="h-[400px] w-full" ref={mapContainerRef} />
-        <DialogFooter className="flex justify-end gap-2 px-6 py-4 border-t">
-          <Button variant="destructive" onClick={onClose} className="px-4 py-2">
+
+        {/* Map Container - Takes remaining space */}
+        <div className="flex-1 min-h-0 mx-4 sm:mx-6 mb-4">
+          <div
+            ref={mapContainerRef}
+            className="w-full h-full rounded-md border"
+          />
+        </div>
+
+        <DialogFooter className="flex-shrink-0 flex flex-col sm:flex-row justify-end gap-2 px-4 sm:px-6 py-3 border-t bg-background">
+          <Button
+            variant="outline"
+            onClick={onClose}
+            className="w-full sm:w-auto px-4 py-2 order-2 sm:order-1"
+          >
             Cancel
           </Button>
           <Button
             disabled={!selectedCoords}
             onClick={handleConfirm}
-            className="gap-2"
+            className="w-full sm:w-auto gap-2 order-1 sm:order-2"
           >
             <MapPin className="w-4 h-4" />
             Use this location
