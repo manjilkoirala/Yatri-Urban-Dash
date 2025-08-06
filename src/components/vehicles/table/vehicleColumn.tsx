@@ -24,11 +24,11 @@ export const getVehicleColumns = (): ColumnDef<Vehicle>[] => {
     },
     {
       accessorKey: "chassisNumber",
-      header: "Chassis No.",
+      header: "Chassis No",
     },
     {
       accessorKey: "registrationNumber",
-      header: "Registration No.",
+      header: "Registration No",
     },
     {
       accessorKey: "ownerId",

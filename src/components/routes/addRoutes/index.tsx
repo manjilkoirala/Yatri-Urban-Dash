@@ -93,16 +93,18 @@ export default function AddRouteForm({
             <label htmlFor="name" className="block text-sm font-medium">
               Route Name <span className="text-red-500">*</span>
             </label>
-            <input
-              {...register("name")}
-              id="name"
-              type="text"
-              placeholder="Enter route name"
-              className="mt-1 block w-full border rounded-md px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
-            />
-            {errors.name && (
-              <p className="text-sm text-red-500 mt-1">{errors.name.message}</p>
-            )}
+            <div className="space-y-1">
+              <input
+                {...register("name")}
+                id="name"
+                type="text"
+                placeholder="Enter route name"
+                className="mt-1 block w-full border rounded-md px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+              />
+              <p className="text-sm text-red-500 min-h-[1.25rem]">
+                {errors.name?.message || "\u00A0"}
+              </p>
+            </div>
           </div>
 
           {/* Stops */}
@@ -112,9 +114,9 @@ export default function AddRouteForm({
             {stopFields.map((field, index) => (
               <div
                 key={field.id}
-                className="grid grid-cols-12 gap-3 items-end border p-4 rounded-lg bg-gray-50"
+                className="grid grid-cols-12 gap-3 items-start border p-4 rounded-lg bg-gray-50"
               >
-                <div className="col-span-5">
+                <div className="col-span-5 space-y-1">
                   <label className="text-xs font-medium text-gray-600">
                     Stop Name
                   </label>
@@ -123,14 +125,12 @@ export default function AddRouteForm({
                     placeholder={`Stop ${index + 1}`}
                     className="w-full border rounded-md px-4 py-2 text-sm"
                   />
-                  {errors.stops?.[index]?.name && (
-                    <p className="text-xs text-red-500 mt-1">
-                      {errors.stops[index]?.name?.message}
-                    </p>
-                  )}
+                  <p className="text-xs text-red-500 min-h-[1.25rem]">
+                    {errors.stops?.[index]?.name?.message || "\u00A0"}
+                  </p>
                 </div>
 
-                <div className="col-span-5">
+                <div className="col-span-5 space-y-1">
                   <label className="text-xs font-medium text-gray-600">
                     GPS (lat,lng)
                   </label>
@@ -150,14 +150,12 @@ export default function AddRouteForm({
                       Select
                     </Button>
                   </div>
-                  {errors.stops?.[index]?.gps && (
-                    <p className="text-xs text-red-500 mt-1">
-                      {errors.stops[index]?.gps?.message}
-                    </p>
-                  )}
+                  <p className="text-xs text-red-500 min-h-[1.25rem]">
+                    {errors.stops?.[index]?.gps?.message || "\u00A0"}
+                  </p>
                 </div>
 
-                <div className="col-span-2 flex justify-end">
+                <div className="col-span-2 flex justify-end items-start pt-6">
                   <Button
                     type="button"
                     variant="destructive"
@@ -189,12 +187,12 @@ export default function AddRouteForm({
                   return (
                     <div
                       key={`${i}-${j}`}
-                      className="grid grid-cols-12 gap-2 items-center"
+                      className="grid grid-cols-12 gap-2 items-start"
                     >
                       <div className="col-span-6 text-sm text-gray-700">
                         {fromName} → {toName}
                       </div>
-                      <div className="col-span-6">
+                      <div className="col-span-6 space-y-1">
                         <input
                           type="number"
                           step="0.01"
@@ -210,10 +208,14 @@ export default function AddRouteForm({
                             handleFareChange(e.target.value, i, j)
                           }
                         />
+                        <p className="text-xs text-red-500 min-h-[1.25rem]">
+                          {/* Add per-cell fare validation if needed */}
+                          {"\u00A0"}
+                        </p>
                       </div>
                     </div>
                   );
-                }),
+                })
               )}
 
               {errors.fares && (

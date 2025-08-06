@@ -13,7 +13,7 @@ import {
   AddOwnerInput,
   addOwnerSchema,
 } from "@/lib/utils/validations/ownerSchema";
-import { getOwnerById, updateOwner } from "@/lib/api/api";
+import { getOwnerById, getPolicies, updateOwner } from "@/lib/api/api";
 
 const EditOwner = () => {
   const { id } = useParams();
@@ -26,6 +26,8 @@ const EditOwner = () => {
     handleSubmit,
     formState: { errors, isSubmitting },
     reset,
+    setValue,
+    watch,
   } = useForm<AddOwnerInput>({
     resolver: zodResolver(addOwnerSchema),
     defaultValues: {
@@ -35,6 +37,8 @@ const EditOwner = () => {
       phoneNumber: "",
       bankName: "",
       bankAccountNumber: "",
+      branchName: "",
+      accessId: 0,
     },
   });
 
@@ -56,6 +60,8 @@ const EditOwner = () => {
           phoneNumber: data.phoneNumber,
           bankName: data.bankName,
           bankAccountNumber: data.bankAccountNumber,
+          branchName: data.branchName,
+          accessId: data.accessId || 0, // Ensure accessId is set to 0 if not present
         });
 
         setLoading(false);
@@ -73,6 +79,23 @@ const EditOwner = () => {
     }
   }, [id, reset]);
 
+  const [policies, setPolicies] = useState<any[]>([]);
+
+  useEffect(() => {
+    const fetchPolicies = async () => {
+      try {
+        const response = await getPolicies();
+        const data = response?.data?.items;
+        setPolicies(data || []);
+      } catch (error) {
+        toast.error("Failed to fetch policies.");
+        console.error("Error fetching policies:", error);
+        setPolicies([]);
+      }
+    };
+
+    fetchPolicies();
+  }, []);
   const onSubmit = async (data: AddOwnerInput) => {
     try {
       await updateOwner(id as string, data);
@@ -107,6 +130,9 @@ const EditOwner = () => {
         errors={errors}
         isSubmitting={isSubmitting}
         isEditMode={true}
+        setValue={setValue}
+        watch={watch}
+        policies={policies}
       />
     </HeaderWrapper>
   );
