@@ -394,3 +394,16 @@ export const updateVehicle = async (
     throw error; // Re-throw the error for further handling
   }
 };
+
+//get trips by params
+export const getVehicleTrips = async (
+  params: Record<string, string | number | undefined> = {},
+) => {
+  try {
+    const response = await apiClient.get(`/trips`, params);
+    return response.data;
+  } catch (error) {
+    console.error("Error fetching vehicle trips:", error);
+    throw error; // Re-throw the error for further handling
+  }
+};

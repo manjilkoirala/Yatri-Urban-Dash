@@ -48,6 +48,21 @@ export default function AddVehicleForm({
               </p>
             )}
           </div>
+          {/* POS identifier */}
+          <div>
+            <label className="text-sm font-medium">POS Identifier</label>
+            <input
+              {...register("posIdentifier")}
+              type="text"
+              placeholder="Identifier Name"
+              className="mt-1 w-full border rounded px-3 py-2"
+            />
+            {errors.posIdentifier && (
+              <p className="text-sm text-red-500">
+                {errors.posIdentifier.message}
+              </p>
+            )}
+          </div>
         </CardContent>
 
         <CardFooter>
