@@ -14,6 +14,7 @@ const OwnersComponent = ({
 }: any) => {
   const ownerColumns = getOwnerColumns();
   console.log("Owners data:", owners);
+
   return (
     <DataTable
       columns={ownerColumns}

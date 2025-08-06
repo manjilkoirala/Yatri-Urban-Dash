@@ -3,7 +3,6 @@ import React, { useEffect, useState } from "react";
 import { getTripColumns, Trip } from "./table/tripColumn";
 import { usePagination } from "@/hooks/custom-pagination";
 import { getVehicleTrips } from "@/lib/api/api";
-import { Spinner } from "@/components/spinLoader";
 
 const VehicleTripsComponent = ({ param, paramName }: any) => {
   const [searchQuery, setSearchQuery] = useState("");
@@ -14,7 +13,7 @@ const VehicleTripsComponent = ({ param, paramName }: any) => {
     pageIndex,
     pageSize,
     totalItems,
-    isLoading,
+
     pageCount,
     fetchData,
     handlePageChange,
@@ -31,14 +30,6 @@ const VehicleTripsComponent = ({ param, paramName }: any) => {
 
     fetchVehicles();
   }, [fetchData, param, paramName, searchQuery]);
-
-  if (isLoading) {
-    return (
-      <div className="flex justify-center items-center mt-4">
-        <Spinner size="medium" className="text-gray-500" />
-      </div>
-    );
-  }
 
   console.log("TripData", tripsData);
 

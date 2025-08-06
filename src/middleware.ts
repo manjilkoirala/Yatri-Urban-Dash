@@ -46,7 +46,7 @@ export function middleware(request: NextRequest) {
 
   // Redirect root path
   if (pathname === "/") {
-    return NextResponse.redirect(new URL("/profile", request.url));
+    return NextResponse.redirect(new URL("/login", request.url));
   }
 
   // Check access dynamically
