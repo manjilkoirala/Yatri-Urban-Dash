@@ -21,6 +21,12 @@ function VehicleInfo({ vehicle }: { vehicle: Vehicle }) {
           <p className="text-gray-900">{vehicle.registrationNumber}</p>
         </div>
       </div>
+      {vehicle.posIdentifier && (
+        <div className="mt-4">
+          <p className="text-sm font-medium text-gray-500">POS Identifier</p>
+          <p className="text-gray-900">{vehicle.posIdentifier ?? "N/A"}</p>
+        </div>
+      )}
     </div>
   );
 }

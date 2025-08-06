@@ -15,6 +15,12 @@ export const addVehicleSchema = z.object({
     .refine((val) => val.length > 0, {
       message: "Registration number cannot be empty or only spaces",
     }),
+  posIdentifier: z
+    .string()
+    .optional()
+    .refine((val) => !val || val.trim().length > 0, {
+      message: "Identifier name cannot be empty or only spaces",
+    }),
 });
 
 export type AddVehicleInput = z.infer<typeof addVehicleSchema>;

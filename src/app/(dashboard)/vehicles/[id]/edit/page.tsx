@@ -41,6 +41,7 @@ const EditVehicle = () => {
         reset({
           chassisNumber: vehicle.chassisNumber,
           registrationNumber: vehicle.registrationNumber,
+          posIdentifier: vehicle.posIdentifier,
         });
 
         setLoading(false);
