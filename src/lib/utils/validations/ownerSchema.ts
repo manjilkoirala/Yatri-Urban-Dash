@@ -12,6 +12,7 @@ export const addOwnerSchema = z.object({
       message: "Phone number must contain only digits",
     }),
   bankName: z.string().trim().min(2, "Bank name is required"),
+  branchName: z.string().trim().min(1, "Branch name is required"),
   bankAccountNumber: z.string().trim().min(1, "Account number is required"),
   accessId: z.number().min(1, "Policy selection is required"),
 });

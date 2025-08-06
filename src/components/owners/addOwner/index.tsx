@@ -109,6 +109,24 @@ export default function AddOwnerForm({
               )}
             </div>
 
+            {/* Branch Name */}
+            <div>
+              <Label htmlFor="branchName">
+                Branch Name <span className="text-red-500">*</span>
+              </Label>
+              <Input
+                {...register("branchName")}
+                id="branchName"
+                placeholder="Branch name"
+                className="mt-1"
+              />
+              {errors.branchName && (
+                <p className="text-sm text-red-500">
+                  {errors.branchName.message}
+                </p>
+              )}
+            </div>
+
             {/* Account Number */}
             <div>
               <Label htmlFor="bankAccountNumber">

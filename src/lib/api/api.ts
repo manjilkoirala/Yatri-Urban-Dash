@@ -39,12 +39,12 @@ export const createVehicle = async (data: AddVehicleInput) => {
 };
 
 export const requestResetPasswordOtp = async (
-  data: ForgotPasswordSchemaType,
+  data: ForgotPasswordSchemaType
 ) => {
   try {
     const response = await apiClient.post(
       "/auth/request-reset-password-otp",
-      data,
+      data
     );
     return response.data;
   } catch (error) {
@@ -57,7 +57,7 @@ export const verifyPasswordResetOtp = async (data: OtpVerifySchemaType) => {
   try {
     const response = await apiClient.post(
       "/auth/verify-password-reset-otp",
-      data,
+      data
     );
     return response.data;
   } catch (error) {
@@ -88,7 +88,7 @@ export const login = async (data: LoginSchemaType) => {
 };
 
 export const getOwners = async (
-  params: Record<string, string | number | undefined> = {},
+  params: Record<string, string | number | undefined> = {}
 ) => {
   try {
     const response = await apiClient.get("/owner", params);
@@ -100,7 +100,7 @@ export const getOwners = async (
 };
 
 export const getDrivers = async (
-  params: Record<string, string | number | undefined> = {},
+  params: Record<string, string | number | undefined> = {}
 ) => {
   try {
     const response = await apiClient.get("/driver", params);
@@ -112,7 +112,7 @@ export const getDrivers = async (
 };
 
 export const getVehicles = async (
-  params: Record<string, string | number | undefined> = {},
+  params: Record<string, string | number | undefined> = {}
 ) => {
   console.log("Fetching vehicles with params:", params);
   try {
@@ -136,7 +136,7 @@ export const createRoute = async (data: AddRouteInput) => {
 };
 
 export const getRoutes = async (
-  params: Record<string, string | number | undefined> = {},
+  params: Record<string, string | number | undefined> = {}
 ) => {
   try {
     const response = await apiClient.get("/route", params);
@@ -267,7 +267,7 @@ export const getVehicleById = async (vehicleId: string) => {
 
 // get all policies
 export const getPolicies = async (
-  params: Record<string, string | number | undefined> = {},
+  params: Record<string, string | number | undefined> = {}
 ) => {
   try {
     const response = await apiClient.get("/access-policy", params);
@@ -303,7 +303,7 @@ export const getPolicyById = async (policyId: string) => {
 // update policy. access-policy/122
 export const updatePolicy = async (
   policyId: string,
-  data: PolicyFormValues,
+  data: PolicyFormValues
 ) => {
   try {
     const response = await apiClient.patch(`access-policy/${policyId}`, data);
@@ -384,13 +384,26 @@ export const updateOwner = async (ownerId: string, data: AddOwnerInput) => {
 //update vehicle
 export const updateVehicle = async (
   vehicleId: string,
-  data: AddVehicleInput,
+  data: AddVehicleInput
 ) => {
   try {
     const response = await apiClient.patch(`/vehicle/${vehicleId}`, data);
     return response.data;
   } catch (error) {
     console.error("Error updating vehicle:", error);
+    throw error; // Re-throw the error for further handling
+  }
+};
+
+//get trips by params
+export const getVehicleTrips = async (
+  params: Record<string, string | number | undefined> = {}
+) => {
+  try {
+    const response = await apiClient.get(`/trips`, params);
+    return response.data;
+  } catch (error) {
+    console.error("Error fetching vehicle trips:", error);
     throw error; // Re-throw the error for further handling
   }
 };
