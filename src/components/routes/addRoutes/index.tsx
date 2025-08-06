@@ -65,12 +65,18 @@ export default function AddRouteForm({
   };
 
   const handleFareChange = (value: string, i: number, j: number) => {
-    const parsed = parseFloat(value);
-    const fare = isNaN(parsed) ? 0 : parsed;
-
     const updated = fares.map((row) => [...row]);
-    updated[i][j] = fare;
-    updated[j][i] = fare;
+
+    if (value === "") {
+      updated[i][j] = NaN;
+      updated[j][i] = NaN;
+    } else {
+      const parsed = parseFloat(value);
+      if (!isNaN(parsed)) {
+        updated[i][j] = parsed;
+        updated[j][i] = parsed;
+      }
+    }
 
     setValue("fares", updated);
   };
@@ -195,7 +201,11 @@ export default function AddRouteForm({
                           min="0"
                           placeholder="Enter fare"
                           className="w-full border rounded-md px-4 py-2 text-sm"
-                          value={fares?.[i]?.[j] ?? ""}
+                          value={
+                            Number.isNaN(fares?.[i]?.[j])
+                              ? ""
+                              : (fares?.[i]?.[j] ?? "")
+                          }
                           onChange={(e) =>
                             handleFareChange(e.target.value, i, j)
                           }
@@ -203,7 +213,7 @@ export default function AddRouteForm({
                       </div>
                     </div>
                   );
-                }),
+                })
               )}
 
               {errors.fares && (
